@@ -19,10 +19,9 @@ ACCA/CA Compliance Baseline coverage:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional, Protocol
+from typing import Protocol
 
 import numpy as np
-
 from pinkmate.qmdp_formal import SuperposedBelief
 
 

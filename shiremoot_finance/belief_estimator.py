@@ -16,13 +16,13 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from typing import Any, Optional, Sequence
+from typing import Any, Sequence
 
 import numpy as np
 
 # Delegated to the submodule's existing imbalance-aware ML conventions:
 # pinkmate.ml.ensemble provides the focal-loss GBDT baseline.
-from pinkmate.ml.ensemble import CalibratedGBDT         # placeholder import
+from pinkmate.ml.ensemble import CalibratedGBDT  # placeholder import
 from pinkmate.qmdp_formal import SuperposedBelief
 
 
@@ -144,9 +144,9 @@ class CalibratedBeliefEstimator:
         n_oot = len(y_oot)
         for _ in range(bootstrap_samples):
             idx = rng.integers(0, n_oot, size=n_oot)
-            c = roc_auc_score(y_oot[idx], champion.predict_proba(X_oot[idx]))
-            l = roc_auc_score(y_oot[idx], challenger.predict_proba(X_oot[idx]))
-            boot_deltas.append(c - l)
+            champion_auc = roc_auc_score(y_oot[idx], champion.predict_proba(X_oot[idx]))
+            challenger_auc = roc_auc_score(y_oot[idx], challenger.predict_proba(X_oot[idx]))
+            boot_deltas.append(champion_auc - challenger_auc)
         ci_lo = float(np.quantile(boot_deltas, 0.025))
         ci_hi = float(np.quantile(boot_deltas, 0.975))
 

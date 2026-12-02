@@ -14,7 +14,7 @@ import hashlib
 from datetime import date, datetime, timezone
 from enum import IntEnum
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import Optional
 
 import numpy as np
 import pandas as pd

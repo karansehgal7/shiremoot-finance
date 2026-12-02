@@ -27,14 +27,13 @@ from __future__ import annotations
 
 import enum
 import hashlib
-import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Mapping, Optional
 
 import numpy as np
-
 from pinkmate.qmdp_formal import SuperposedBelief, q_mdp_commit
+
 # Intentional: we delegate the base Q-MDP maths to the PinkMate submodule
 # (R1 dependency model). This module's novelty is the shield around it.
 

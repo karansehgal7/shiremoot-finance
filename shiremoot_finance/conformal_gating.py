@@ -19,8 +19,7 @@ from enum import IntEnum
 from typing import Optional
 
 import numpy as np
-
-from pinkmate.ml.conformal import ConformalScoringWrapper   # from Slice 7.5
+from pinkmate.ml.conformal import ConformalScoringWrapper  # from Slice 7.5
 
 
 class RiskTier(IntEnum):
