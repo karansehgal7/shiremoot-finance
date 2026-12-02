@@ -1,0 +1,101 @@
+SHIREMOOT FINANCE PROPRIETARY LICENSE
+======================================
+
+Copyright (c) 2026 Karan Sehgal. All rights reserved.
+
+This software and associated documentation files (the "Software"), including
+without limitation the Shiremoot Finance source code, the Pillar A module
+implementations, the ACCA/CA Compliance Baseline specifications, the
+architecture documentation, and all technical artefacts contained in this
+repository, are the exclusive proprietary property of Karan Sehgal (the
+"Licensor").
+
+1. NO LICENCE GRANTED BY DEFAULT
+
+   No licence to use, copy, modify, merge, publish, distribute, sublicense,
+   or sell copies of the Software is granted to any person or entity by this
+   LICENSE file, by cloning the repository, by evaluating a demonstration,
+   or by any other means, except as expressly set out in a written agreement
+   signed by the Licensor.
+
+2. EVALUATION ACCESS ONLY
+
+   Where the Licensor has granted a named individual or named organisation
+   access to this repository under a Non-Disclosure Agreement (NDA), that
+   access is strictly for the purpose of internal technical evaluation and
+   governance review. Evaluation access does NOT grant:
+     (a) the right to deploy the Software in production,
+     (b) the right to incorporate the Software (in whole or in part) into
+         any derivative work,
+     (c) the right to publish, demonstrate publicly, or otherwise disclose
+         the Software or any of its design elements,
+     (d) the right to use the Software's techniques, algorithms, or
+         compliance baseline specifications in any commercial product
+         without a separate written commercial licence from the Licensor.
+
+3. PATENT RESERVATION
+
+   The Licensor expressly reserves all patent rights, present and future,
+   arising from or relating to the inventions disclosed in this repository,
+   including without limitation:
+     - The shielded QMDP policy with Shannon-entropy handback and
+       conditional tail-risk gating described in Pillar A
+     - The ACCA/CA Compliance Baseline architecture spanning the six findings
+     - The regulatory conformal gating mechanism with risk-tier-aware theta
+     - Any composition of Pillar A with Pillars B, C, or D of the
+       Shiremoot family architecture
+
+   No licence under any patent held or filed by the Licensor is granted by
+   this LICENSE or by evaluation access.
+
+4. NO EXTERNAL CONTRIBUTIONS TO CORE
+
+   External contributions to the Shiremoot Finance core modules (the
+   `shiremoot_finance/` package) are NOT accepted. Contributions limited to
+   tests, documentation, and scripts may be accepted at the Licensor's sole
+   discretion under the terms of CONTRIBUTING.md, subject to a signed
+   Contributor Licence Agreement (CLA) that assigns all rights in the
+   contribution to the Licensor.
+
+5. SUPPORT, WARRANTY DISCLAIMER
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+6. LIMITATION OF LIABILITY
+
+   IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
+   ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+   OTHER DEALINGS IN THE SOFTWARE.
+
+7. REGULATORY NOTICE
+
+   Shiremoot Finance is a software platform designed to support regulatory
+   compliance in UK financial services contexts. It is NOT itself a
+   regulated service, NOR is it a substitute for independent legal,
+   regulatory, or compliance advice. Deployment of Shiremoot Finance in a
+   PRA-regulated institution requires the institution's own SS1/23 model
+   validation processes and SM&CR accountability assignments. The Licensor
+   makes no representation that use of the Software will result in
+   compliance with any specific regulation or standard.
+
+8. GOVERNING LAW
+
+   This LICENSE is governed by the laws of England and Wales. Any dispute
+   arising under or in connection with this LICENSE shall be subject to the
+   exclusive jurisdiction of the courts of England and Wales.
+
+9. CONTACT
+
+   For commercial licensing enquiries, NDA evaluation access requests, or
+   any other matter arising from this LICENSE:
+
+     Karan Sehgal
+     Shiremoot Finance Ltd
+     Canterbury, Kent, United Kingdom
+
+   [contact details to be added upon domain + Companies House registration]
+
+End of LICENSE.

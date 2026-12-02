@@ -1,0 +1,3 @@
+[submodule "pinkmate"]
+	path = pinkmate
+	url = https://github.com/karansehgal7/pinkmate-agentic-gtm.git

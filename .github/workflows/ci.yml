@@ -1,0 +1,28 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install -e .[dev]
+          pip install -e pinkmate
+      - name: Run ruff
+        run: ruff check shiremoot_finance tests scripts
+      - name: Run mypy
+        run: mypy shiremoot_finance
+      - name: Run pytest
+        run: pytest -v --cov=shiremoot_finance --cov-report=term-missing
