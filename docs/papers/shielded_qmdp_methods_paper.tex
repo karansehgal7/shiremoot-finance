@@ -1,0 +1,379 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote.
+% If that is unneeded, please comment it out.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{listings}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  showstringspaces=false
+}
+
+\begin{document}
+
+\title{Shielded Q-MDP: Uncertainty-Gated Handback \\
+with Tamper-Evident Audit Trails \\
+for Agentic AI under PRA SS1/23}
+
+\author{\IEEEauthorblockN{Karan Sehgal}
+\IEEEauthorblockA{\textit{Independent Researcher} \\
+\textit{PinkMate Research}\\
+Canterbury, Kent, United Kingdom \\
+karansehgal7@ieee.org}
+\and
+\IEEEauthorblockN{Khawar Naveed Bhatti}
+\IEEEauthorblockA{\textit{Kent Business School} \\
+\textit{University of Kent}\\
+Canterbury, Kent, United Kingdom \\
+k.n.bhatti@kent.ac.uk}
+}
+
+\maketitle
+
+\begin{abstract}
+Agentic machine-learning systems deployed in regulated UK banking must
+satisfy the Prudential Regulation Authority's Supervisory Statement
+SS1/23 on model risk management, which requires named accountability,
+tiered proportionality, challenger competition, and conservatism in
+use. We present a shielded Q-MDP controller that enforces these
+requirements as runtime invariants rather than post-hoc governance
+overlays. The controller gates every commit action through a
+four-layer uncertainty check: (i) a conformal point-score rule, (ii) a
+strictly stricter conformal lower-bound rule, (iii) a Shannon-entropy
+handback that transfers control to a human senior manager function
+(SMF) holder when belief disperses above a tier-aware threshold, and
+(iv) a tail-risk quantile floor. Theta thresholds are tier-aware
+(\textsc{critical}~$0.85$, \textsc{material}~$0.75$,
+\textsc{moderate}~$0.65$, \textsc{immaterial}~$0.50$) and every
+override is persisted as a tamper-evident audit entry carrying a
+SHA-256 digest, an SMF identifier, and a free-text justification. The
+reference implementation is shipped as the open-source Shiremoot
+Finance package (118 unit tests, $\geq 92\%$ statement coverage per
+module) and is wired to an SMOTE-balanced stacked ensemble challenger
+(bagging + AdaBoost + gradient boosting) with a frozen-estimator
+conformal wrapper calibrated at $\alpha = 0.10$. We argue that
+embedding supervisory statements as checked invariants, rather than as
+paperwork, is the only sustainable path to compliant agentic
+deployment in prudentially regulated firms.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agentic AI, Q-MDP, conformal prediction, model risk management,
+PRA SS1/23, human-in-the-loop, audit trail, financial distress
+prediction
+\end{IEEEkeywords}
+
+% ===================================================================
+\section{Introduction}
+% ===================================================================
+
+The Bank of England's Prudential Regulation Authority (PRA)
+Supervisory Statement SS1/23, effective 17 May 2024, codifies four
+principles that any machine-learning model used for a material
+regulated decision must satisfy~\cite{pra_ss123}: Principle~1
+(named accountability through the Senior Managers and Certification
+Regime, SM\&CR), Principle~2 (proportional model risk management keyed
+to a defensible tiering), Principle~3 (demonstrable
+conservatism-in-use, with challenger competition), and Principle~4
+(continuous monitoring with a documented control environment). The
+PRA's own Feedback Statement FS2/24 reiterates that these are not
+disclosure requirements~\cite{pra_fs224}; they are operating
+requirements, and a firm must be able to show the auditor that the
+decision an agent committed yesterday was gated by those principles
+at the time it was taken, not justified by a compliance team the week
+after.
+
+Current agentic AI stacks optimise in the opposite direction. A large
+language model, a retrieval augmented generation layer, or a
+reinforcement-learned policy produces a decision; a monitoring tier
+observes the decision; a governance tier writes a case file about the
+decision. When the auditor arrives, the firm offers paperwork rather
+than invariants. Our position is that this ordering is backwards: the
+four SS1/23 principles are expressible as runtime invariants, and if
+they are expressed that way, the agent cannot take an uncompliant
+commit action because the controller refuses to issue one.
+
+This paper contributes:
+
+\begin{itemize}
+    \item A \emph{shielded Q-MDP controller} (Section~\ref{sec:qmdp})
+    that extends the classical Q-MDP approximation of
+    Littman et al.~\cite{littman1995} with a four-layer
+    uncertainty gate. Where classical Q-MDP commits greedily to the
+    argmax expected-value action, our shield commits only when all
+    four layers pass.
+    \item A \emph{regulatory conformal gate}
+    (Section~\ref{sec:conformal}) that dispatches the point-score and
+    lower-bound thresholds by PRA risk tier, so the stricter threshold
+    applies to credit and ICAAP decisions and the looser threshold to
+    productivity scoring.
+    \item A \emph{tamper-evident audit architecture}
+    (Section~\ref{sec:audit}) built around two frozen dataclasses:
+    \texttt{AuditSnapshot}, which commits every shielded decision to
+    a SHA-256-digested record, and \texttt{ThetaOverrideEntry}, which
+    forces any threshold change to carry a non-empty SMF audit note
+    and a named SMF holder identifier. The override history is
+    append-only.
+    \item A \emph{reproducible open-source implementation}
+    (Section~\ref{sec:implementation}) shipped as the Shiremoot
+    Finance Python package, with 118 unit tests and $\geq 92\%$
+    statement coverage per gated module.
+\end{itemize}
+
+We explicitly separate what we claim from what we do not. We do not
+claim a SOTA F1 on any benchmark; we do not claim that the shielded
+controller improves point-prediction accuracy over an unshielded one;
+and we do not claim regulatory approval from the PRA. We claim only
+that the four SS1/23 principles are implementable as checked
+invariants, that the resulting artefact is auditable, and that it can
+be used as a reference architecture for firms building agentic ML
+into prudentially regulated decision paths.
+
+% ===================================================================
+\section{Related Work}
+% ===================================================================
+
+\subsection{Q-MDP and partially observable decision-making}
+The Q-MDP approximation~\cite{littman1995} treats a POMDP as if the
+next step would reveal the state fully, computing an action value as
+the belief-weighted sum of underlying MDP Q-values. Its weakness is
+the well-known tendency to commit greedily when belief is dispersed,
+which in a regulated setting is precisely the regime a human must
+own. Our contribution is to attach an uncertainty gate to that
+commit action; the underlying Q-MDP structure is unchanged.
+
+\subsection{Conformal prediction for regulatory ML}
+Conformal prediction (CP) produces distribution-free prediction
+intervals with marginal coverage guarantees under exchangeability.
+We use the MAPIE library~\cite{taquet2022mapie} for the base
+split-conformal wrapper and apply the scikit-learn
+\texttt{FrozenEstimator} pattern (sklearn~$\geq$~1.6) in place of the
+deprecated \texttt{cv="prefit"} string. CP has been proposed for
+credit scoring~\cite{conformal_credit} and for selective prediction,
+but, to our knowledge, not as the trigger for a Q-MDP handback.
+
+\subsection{Financial distress prediction}
+Our empirical anchor is the financial-distress task studied in
+BUSN9860~\cite{sehgal2024distress}, where a stacked ensemble
+(bagging, AdaBoost, gradient boosting) trained on
+SMOTE-rebalanced~\cite{chawla2002smote} data produced a champion
+with F1 above 0.90 on the held-out set. Slice 8 of the Shiremoot
+Finance roadmap re-uses that dataset and that pipeline, but routes
+every commit through the shielded controller rather than the raw
+scikit-learn pipeline.
+
+\subsection{Agentic AI governance under SS1/23}
+The PRA's thematic review CP16/22~\cite{pra_cp1622} that preceded
+SS1/23 found that firms struggle with model inventory, challenger
+competition, and the demonstrability of the control environment. More
+recent industry commentary converges on the same three gaps. Our
+work is a constructive response: we show that at least the first
+two gaps can be closed by design rather than by audit.
+
+% ===================================================================
+\section{The Shielded Q-MDP Controller}
+\label{sec:qmdp}
+% ===================================================================
+
+\subsection{Classical Q-MDP}
+Let $s \in \mathcal{S}$ be the latent state, $a \in \mathcal{A}$ be
+the action, $b(s)$ be the belief over states, and $Q^{*}(s,a)$ be the
+optimal MDP Q-value. The Q-MDP approximation commits to
+\begin{equation}
+a_{\mathrm{QMDP}}(b) = \argmax_{a \in \mathcal{A}} \sum_{s} b(s)\,Q^{*}(s,a).
+\label{eq:qmdp}
+\end{equation}
+
+\subsection{Shielded commit}
+Our controller computes $a_{\mathrm{QMDP}}(b)$ exactly as in
+\eqref{eq:qmdp} but commits only when all four of the following
+invariants hold.
+
+\textbf{Layer 1 (point-score):} the conformal point score
+$\hat{y}$ for the chosen action's associated prediction target
+satisfies $\hat{y} \geq \theta_t$, where $\theta_t$ is the
+tier-aware threshold for risk tier $t$.
+
+\textbf{Layer 2 (conformal lower bound):} the lower end of the
+conformal interval $\hat{L}$ satisfies $\hat{L} \geq \theta_t$.
+Because $\hat{L} \leq \hat{y}$ almost surely, Layer~2 is strictly
+stricter than Layer~1 and encodes SS1/23 Principle~3 conservatism-in-use.
+
+\textbf{Layer 3 (Shannon-entropy handback):} the Shannon entropy
+of the belief,
+\begin{equation}
+H(b) = -\sum_{s} b(s)\,\log_2 b(s),
+\end{equation}
+is below a tier-aware cap $H_t^{\mathrm{max}}$. If $H(b) > H_t^{\mathrm{max}}$,
+control is handed back to a named SMF holder with a HANDBACK
+disposition recorded in the audit snapshot.
+
+\textbf{Layer 4 (tail-risk floor):} an action-specific tail-risk
+estimator $r(a)$ (e.g.\ the $\alpha$-quantile of the posterior over
+expected loss) satisfies $r(a) \leq r_t^{\mathrm{max}}$.
+
+All four invariants are implemented in
+\texttt{ShieldedQMDPController.\_gate()}. When any layer fails, the
+controller does not fall back to another action; it produces a
+HANDBACK disposition carrying the first-failing-layer label. The
+caller --- which in a production stack is an SMF holder's dashboard
+--- is responsible for the next step.
+
+\subsection{Why four layers}
+Layers 1 and 2 jointly implement the proportionality tier (SS1/23
+Principle~2) and conservatism-in-use (Principle~3). Layer 3 implements
+belief-triggered human-in-the-loop, which operationalises Principle~1
+by forcing the handback to carry a named recipient. Layer 4 handles
+the long-tailed loss regime that is characteristic of credit and
+market-risk applications and that a conformal interval centred on
+expected value does not by itself bound. Dropping any one layer
+produces a controller that is implementable in code but not
+defensible under audit.
+
+% ===================================================================
+\section{Regulatory Conformal Gate}
+\label{sec:conformal}
+% ===================================================================
+
+The regulatory conformal gate (Shiremoot Finance Commit 4) wraps the
+PinkMate split-conformal estimator and dispatches thresholds by risk
+tier. Table~\ref{tab:thetas} shows the default thresholds.
+
+\begin{table}[t]
+\caption{Default tier-aware thresholds (Shiremoot Finance Commit 4).}
+\label{tab:thetas}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Risk tier} & $\boldsymbol{\theta_t}$ & \textbf{Parsimony width cap} \\
+\midrule
+\textsc{critical} (ICAAP, credit limits)  & 0.85 & 0.15 \\
+\textsc{material} (secured scorecards)     & 0.75 & 0.25 \\
+\textsc{moderate} (challenger, MI)         & 0.65 & 0.35 \\
+\textsc{immaterial} (internal productivity)& 0.50 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Parsimony flag (Finding 2).}
+If the conformal interval width exceeds the tier-aware parsimony cap,
+the gate sets \texttt{parsimony\_flag = True}. Under SS1/23
+Principle~3 this means neither the champion nor the challenger model
+can be defended at this input, and the disposition cascades to
+handback regardless of the point or lower-bound rule.
+
+\paragraph{Theta overrides (Finding 1).}
+The gate's \texttt{set\_theta()} method requires a non-empty
+\texttt{smf\_audit\_note} and a non-empty \texttt{smf\_holder\_id}.
+It returns, and persists to an append-only history, a
+\texttt{ThetaOverrideEntry} whose \texttt{.digest()} method computes
+a SHA-256 of the canonical serialisation
+\texttt{\{timestamp, tier, old, new, note, holder, extras\}}. A
+subsequent audit recomputes the digest from the persisted record
+and compares it to the on-disk value; divergence is tamper.
+
+% ===================================================================
+\section{Tamper-Evident Audit Architecture}
+\label{sec:audit}
+% ===================================================================
+
+Every shielded commit produces an \texttt{AuditSnapshot} with the
+following fields: the timestamp, the risk tier, the full belief
+vector, the chosen action, the four per-layer booleans, the
+first-failing layer (or \texttt{None} if all passed), the point
+score, the conformal lower bound, the conformal upper bound, the
+entropy value, the tail-risk value, and the disposition
+(\texttt{COMMIT} / \texttt{HANDBACK}). A SHA-256 digest is computed
+over the canonical serialisation at construction and stored on the
+record.
+
+The audit architecture is deliberately thin. We do not use the
+record as an explanation of the decision; the four invariants are
+the explanation, and the record is evidence that those invariants
+were evaluated at commit time. We do not attempt tamper-proof
+storage; the digest is enough to detect post-hoc edits under the
+assumption that the auditor independently re-digests from a
+read-only off-site copy, which is the standard control the PRA
+expects.
+
+% ===================================================================
+\section{Reference Implementation}
+\label{sec:implementation}
+% ===================================================================
+
+The reference implementation is the Shiremoot Finance Python
+package (MIT-licensed; GitHub:
+\url{https://github.com/karansehgal7/shiremoot-finance}). Slice 8
+Commit 2 ships the shielded controller (595 lines, 59 tests, 99\%
+coverage); Commit 3 ships the belief estimator (SMOTE + stacked
+ensemble, 770 lines, 58 tests); Commit 4 ships the regulatory
+conformal gate (39 tests, 98\% coverage). The PinkMate submodule is
+pinned at SHA \texttt{91b1da1} and supplies the
+\texttt{ConformalScoringWrapper}.
+
+\paragraph{Reproducibility.} CI runs ruff + mypy + pytest with
+coverage gates on every push. Random seeds are fixed at module
+scope. The SMOTE $k$-neighbours parameter, the stacked-ensemble
+meta-learner family, and the conformal $\alpha$ are all exposed as
+constructor arguments and defaulted to the values used in
+Table~\ref{tab:thetas}.
+
+\paragraph{Known limitations.}
+The current controller assumes a discrete state space and a
+discrete action space; extending to continuous actions is left for
+future work. The conformal wrapper assumes exchangeability of
+calibration and deployment distributions, which is empirically not
+true for credit portfolios across macro regimes; drift-adaptive
+conformal prediction is an active area and we expect to adopt one
+of its recent variants in a later slice.
+
+% ===================================================================
+\section{Discussion and Position}
+% ===================================================================
+
+The common objection to runtime invariants is that they are rigid
+where governance should be judgemental. We agree that judgement
+belongs somewhere; we locate it at the point where the SMF holder
+reviews a handback and decides whether to override a threshold.
+The purpose of the invariant is not to remove human judgement but
+to force it to be exercised deliberately and to be recorded with
+tamper evidence. A firm that finds its handback rate uncomfortably
+high is in exactly the position SS1/23 Principle~3 wants it to be
+in: aware, in real time and with named accountability, that its
+model is being asked to decide what it cannot defend.
+
+We expect the main practical obstacle to adoption to be the
+cultural one. A shielded controller that refuses to commit is, from
+the perspective of a product team, a shipping blocker. From the
+perspective of the PRA, it is the model doing exactly what SS1/23
+requires. Reconciling those perspectives is, in our view, a
+first-class engineering problem --- which is the premise on which
+this work is built.
+
+% ===================================================================
+\section*{Acknowledgements}
+% ===================================================================
+
+The authors thank the maintainers of MAPIE, imbalanced-learn, and
+PyTorch, whose work the reference implementation depends on. Any
+error of interpretation of SS1/23 or FS2/24 is the authors' own.
+
+\bibliographystyle{IEEEtran}
+\bibliography{shielded_qmdp_methods_paper}
+
+\end{document}
