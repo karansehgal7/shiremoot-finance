@@ -11,3 +11,7 @@ venv/
 htmlcov/
 docs/shiremoot_finance_pillar_A_report.md
 docs/figures/
+
+# Slice 9 — BUSN9860 dataset stays local
+data/*.csv
+data/*.parquet
