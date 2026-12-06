@@ -1,0 +1,202 @@
+\documentclass{article}
+
+% ---- NeurIPS 2026 style (workshop) ------------------------------------
+% Replace the next line with the real \usepackage{neurips_2026} once the
+% official style file is downloaded. Until then this compiles standalone.
+\usepackage[final]{neurips_2026_workshop_placeholder}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\title{Shielded Q-MDP: Uncertainty-Gated Handback for Agentic AI
+  under PRA SS1/23 --- A Workshop Companion}
+
+\author{%
+  Karan Sehgal \\
+  PinkMate Research \\
+  Canterbury, Kent, UK \\
+  \texttt{karansehgal7@ieee.org} \\
+  \And
+  Khawar Naveed Bhatti \\
+  Kent Business School, University of Kent \\
+  Canterbury, Kent, UK \\
+  \texttt{k.n.bhatti@kent.ac.uk} \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agentic machine-learning systems deployed in UK banking must satisfy
+the Bank of England's Supervisory Statement SS1/23 on model risk
+management, which requires named accountability, tiered proportionality,
+challenger competition, and demonstrable conservatism-in-use. We
+describe a shielded Q-MDP controller that treats these requirements as
+runtime invariants rather than governance paperwork. Every commit
+action is gated by four layers: a conformal point-score rule, a
+strictly stricter conformal lower-bound rule, a Shannon-entropy
+handback to a named senior manager function (SMF) holder, and a
+tail-risk floor. Theta thresholds are tier-aware (CRITICAL~0.85,
+MATERIAL~0.75, MODERATE~0.65, IMMATERIAL~0.50) and every override is
+persisted with a SHA-256 digest plus a non-empty SMF audit note. The
+reference implementation is open source at
+\url{https://github.com/karansehgal7/shiremoot-finance}
+(159 unit tests across Slice~8, $\geq 92\%$ statement coverage per
+module). This workshop companion focuses on the core contribution; a
+longer methods paper extending the work to IEEE~IJCNN is in parallel
+preparation.
+\end{abstract}
+
+% ===================================================================
+\section{Introduction}
+% ===================================================================
+
+The PRA's Supervisory Statement SS1/23, effective 17~May~2024, requires
+that any machine-learning model used for a material regulated decision
+operate under four principles~\cite{pra_ss123}: SMF accountability
+(Principle~1), proportional tiering (Principle~2), conservatism-in-use
+with challenger competition (Principle~3), and continuous monitoring
+(Principle~4). Current agentic stacks typically layer governance on
+\emph{after} the decision is taken: the agent commits, a monitor
+observes, a governance tier writes the case file. We argue that the
+ordering is backwards: the four principles are expressible as runtime
+invariants, and when they are, the controller cannot commit an
+uncompliant action because the shield refuses to issue one.
+
+This workshop paper presents the core contribution. A companion methods
+paper (in preparation for IEEE~IJCNN) adds the full empirical
+evaluation, threats-to-validity, and figures. Related work is covered
+in that paper; here we focus on the shield itself.
+
+% ===================================================================
+\section{The Shielded Q-MDP Controller}
+% ===================================================================
+
+Let $s \in \mathcal{S}$ be the latent state, $a \in \mathcal{A}$ an
+action, $b(s)$ the belief over states, and $Q^{*}(s,a)$ the optimal MDP
+Q-value. Classical Q-MDP~\cite{littman1995} commits to
+$a_{\mathrm{QMDP}}(b) = \arg\max_{a} \sum_{s} b(s)\, Q^{*}(s,a).$
+Our controller computes the same argmax but commits only when four
+invariants hold.
+
+\textbf{Layer 1 (point-score).} The conformal point score $\hat{y}$
+for the chosen action's prediction target satisfies
+$\hat{y} \geq \theta_t$, where $\theta_t$ is the tier-aware threshold.
+
+\textbf{Layer 2 (conformal lower bound).} The lower end of the
+conformal interval $\hat{L}$ satisfies $\hat{L} \geq \theta_t$.
+Since $\hat{L} \leq \hat{y}$, Layer~2 is strictly stricter than
+Layer~1 and encodes SS1/23 Principle~3 conservatism-in-use.
+
+\textbf{Layer 3 (Shannon-entropy handback).} The Shannon entropy
+$H(b) = -\sum_{s} b(s) \log_2 b(s)$ is below a tier-aware cap
+$H_t^{\mathrm{max}}$. If $H(b) > H_t^{\mathrm{max}}$, control is
+handed back to a named SMF holder with a HANDBACK disposition
+recorded in the audit snapshot.
+
+\textbf{Layer 4 (tail-risk floor).} An action-specific tail-risk
+estimator $r(a)$ (e.g.\ the $\alpha$-quantile of the posterior over
+expected loss) satisfies $r(a) \leq r_t^{\mathrm{max}}$.
+
+When any layer fails, the controller does not fall back to another
+action; it produces a HANDBACK disposition carrying the
+first-failing-layer label and hands control to a named human. Dropping
+any layer yields a controller that is implementable in code but not
+defensible under audit.
+
+% ===================================================================
+\section{Regulatory Conformal Gate}
+% ===================================================================
+
+The regulatory conformal gate dispatches thresholds by risk tier
+(Table~\ref{tab:thetas}) and sets a parsimony flag when the conformal
+interval width exceeds the tier-aware cap. Under SS1/23 Principle~3
+this means neither champion nor challenger can be defended on the
+given input, and the Finding~2 cascade forces the downstream
+champion-challenger verdict to \texttt{INCONCLUSIVE} regardless of
+the bootstrap CI (Section~\ref{sec:audit}).
+
+\begin{table}[t]
+\caption{Default tier-aware thresholds.}
+\label{tab:thetas}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Risk tier} & $\boldsymbol{\theta_t}$ & \textbf{Parsimony width cap} \\
+\midrule
+\textsc{critical}   & 0.85 & 0.15 \\
+\textsc{material}   & 0.75 & 0.25 \\
+\textsc{moderate}   & 0.65 & 0.35 \\
+\textsc{immaterial} & 0.50 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theta overrides require a non-empty \texttt{smf\_audit\_note} and a
+named \texttt{smf\_holder\_id}, returning an immutable
+\texttt{ThetaOverrideEntry} whose \texttt{.digest()} method computes a
+SHA-256 of the canonical serialisation
+\texttt{\{timestamp, tier, old, new, note, holder\}}. The override
+history is append-only.
+
+% ===================================================================
+\section{Tamper-Evident Audit Architecture}
+\label{sec:audit}
+% ===================================================================
+
+Every shielded commit produces an \texttt{AuditSnapshot} recording the
+timestamp, risk tier, belief vector, chosen action, four per-layer
+booleans, first-failing layer, point score, conformal bounds, entropy,
+tail-risk, and disposition. A SHA-256 digest is computed at
+construction and stored on the record. The digest is \emph{evidence}
+that the four invariants were evaluated at commit time; the
+invariants themselves are the \emph{explanation}.
+
+The champion-challenger verdict (Commit~5 in the reference
+implementation) uses a 1000-replicate bootstrap of the metric
+difference (F1 or ROC-AUC) between a stacked-ensemble champion and a
+small PyTorch MLP challenger. The 95\% CI dispatches to one of
+\texttt{CHAMPION\_WINS}, \texttt{CHALLENGER\_WINS}, or
+\texttt{INCONCLUSIVE}; the parsimony-flag cascade forces the last
+regardless of CI. Each verdict is a frozen dataclass carrying its
+bootstrap CI, metric name, and seed, so the audit trail is
+reproducible.
+
+% ===================================================================
+\section{Discussion}
+% ===================================================================
+
+The common objection to runtime invariants is that they are rigid
+where governance should be judgemental. We locate judgement at the
+point where the SMF holder reviews a handback. The invariant's purpose
+is not to remove judgement but to force it to be exercised deliberately
+and recorded with tamper evidence. A firm that finds its handback rate
+uncomfortably high is in exactly the position SS1/23 Principle~3 wants
+it to be in: aware, in real time and with named accountability, that
+its model is being asked to decide what it cannot defend.
+
+\paragraph{Limitations.} The controller assumes discrete state and
+action spaces. The conformal wrapper assumes exchangeability of
+calibration and deployment distributions, which is empirically not
+true for credit portfolios across macro regimes; drift-adaptive
+conformal prediction is scheduled for Slice~10.
+
+\paragraph{Reproducibility.} All code is open-source under
+proprietary licence for audit, at
+\url{https://github.com/karansehgal7/shiremoot-finance}. CI runs
+ruff + mypy + pytest with coverage gates. The synthetic benchmark
+used by CI is \texttt{sklearn.make\_classification} with 10\%
+positive imbalance; real-data numbers in the companion methods paper
+are computed locally on the BUSN9860 dataset from the first author's
+MSc dissertation, which remains gitignored.
+
+\bibliographystyle{plain}
+\bibliography{shielded_qmdp_methods_paper}
+
+\end{document}
