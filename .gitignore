@@ -15,3 +15,6 @@ docs/figures/
 # Slice 9 — BUSN9860 dataset stays local
 data/*.csv
 data/*.parquet
+
+# Slice 10 — empirical run artifacts stay local
+artifacts/*.json
