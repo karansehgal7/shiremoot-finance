@@ -1,0 +1,43 @@
+% Figure: Shiremoot Finance product-family roadmap (Pillars A-D, slice sequencing)
+\begin{tikzpicture}[
+    node distance=0.35cm and 0.3cm,
+    every node/.style={font=\footnotesize},
+    pillar/.style={rectangle, draw, rounded corners=3pt, align=center, fill=black!10,
+                   minimum width=1.65cm, minimum height=0.58cm, inner sep=2pt},
+    slice/.style={rectangle, draw, rounded corners=2pt, align=center,
+                  minimum width=1.65cm, minimum height=0.45cm, inner sep=2pt, font=\scriptsize},
+    shipped/.style={fill=black!18},
+    active/.style={fill=black!8},
+    future/.style={fill=white}
+  ]
+
+  \node[pillar] (pa) {Pillar A \\ Q-MDP};
+  \node[pillar, right=of pa] (pb) {Pillar B \\ Drift / RAG};
+  \node[pillar, right=of pb] (pc) {Pillar C \\ Challenger};
+  \node[pillar, right=of pc] (pd) {Pillar D \\ Treasury};
+
+  \node[slice, shipped, below=of pa] (s8c) {Slice 8 \\ Commits 1--4};
+  \node[slice, shipped, below=of s8c] (s9c) {Slice 9 \\ Commits 5--6};
+  \node[slice, shipped, below=of s9c] (s10c) {Slice 10 \\ Commits 7--9};
+  \node[slice, active, below=of s10c] (s10h) {Slice 10.5 \\ HF card};
+  \node[slice, future, below=of s10h] (s11) {Slice 11 \\ Multi-jur.};
+
+  \node[slice, shipped, below=of pb] (s8b) {Pillar A \\ ships};
+  \node[slice, shipped, below=of s8b] (s9b) {NN + data};
+  \node[slice, active, below=of s9b] (s10b2) {drift + regime \\ runner};
+  \node[slice, active, below=of s10b2] (s10hb) {Polish \\ robustness};
+  \node[slice, future, below=of s10hb] (s11b) {EU AI Act};
+
+  \node[slice, shipped, below=of pc] (s8pc) {gate wired};
+  \node[slice, shipped, below=of s8pc] (s9pc) {bootstrap CI};
+  \node[slice, shipped, below=of s9pc] (s10pc) {empirical};
+  \node[slice, active, below=of s10pc] (s10hc) {model card};
+  \node[slice, future, below=of s10hc] (s11c) {Fairness lane};
+
+  \node[slice, future, below=of pd] (s8d) {planned};
+  \node[slice, future, below=of s8d] (s9d) {--};
+  \node[slice, future, below=of s9d] (s10d) {--};
+  \node[slice, future, below=of s10d] (s10hd) {--};
+  \node[slice, future, below=of s10hd] (s11d) {FSCS lane};
+
+\end{tikzpicture}

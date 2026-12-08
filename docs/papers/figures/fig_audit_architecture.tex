@@ -1,0 +1,33 @@
+% Figure: AuditSnapshot architecture and tamper-check loop
+\begin{tikzpicture}[
+    node distance=0.6cm and 1.1cm,
+    every node/.style={font=\footnotesize},
+    box/.style={rectangle, draw, rounded corners=2pt, align=center,
+                minimum height=0.75cm, minimum width=2.6cm, inner sep=3pt},
+    data/.style={cylinder, draw, shape border rotate=90, aspect=0.3,
+                 minimum height=1.0cm, minimum width=1.9cm, inner sep=2pt, align=center},
+    hash/.style={rectangle, draw, rounded corners=4pt, fill=black!10, align=center,
+                 minimum height=0.6cm, minimum width=1.9cm, inner sep=3pt},
+    arrow/.style={-latex, thick}
+  ]
+
+  \node[box] (ctrl) {\texttt{ShieldedQMDP\-Controller} \\ \texttt{.commit()}};
+  \node[box, below=of ctrl] (snap) {\texttt{AuditSnapshot} \\ (per commit, frozen)};
+  \node[hash, below=of snap] (digest) {SHA-256 digest};
+  \node[data, right=of digest] (store) {read-only \\ audit store};
+
+  \node[box, left=of ctrl] (gate) {\texttt{RegulatoryConformalGate} \\ \texttt{.set\_theta()}};
+  \node[box, below=of gate] (entry) {\texttt{ThetaOverrideEntry} \\ (SMF note + holder ID)};
+  \node[data, below=of entry] (hist) {append-only \\ override history};
+
+  \draw[arrow] (ctrl) -- (snap);
+  \draw[arrow] (snap) -- (digest);
+  \draw[arrow] (digest) -- (store);
+
+  \draw[arrow] (gate) -- (entry);
+  \draw[arrow] (entry) -- (hist);
+
+  \draw[arrow, dashed] (store.north) .. controls +(0,1.2) and +(1.5,0.5) ..
+       node[midway, above, xshift=20pt] {auditor re-digest} ($(ctrl.east)+(0.1,0)$);
+
+\end{tikzpicture}
