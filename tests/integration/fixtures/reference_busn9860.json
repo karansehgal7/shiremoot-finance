@@ -1,0 +1,63 @@
+{
+  "dataset_meta": {
+    "source": "real",
+    "provenance": "BUSN9860 Kent Business School MSc dissertation dataset (local file: data\\busn9860.csv)",
+    "n_samples": 6819,
+    "n_features": 95,
+    "positive_fraction": 0.03226279513125092
+  },
+  "regime_verdicts": [
+    {
+      "regime_name": "pre_stress",
+      "n_train": 1363,
+      "n_holdout": 910,
+      "positive_fraction_train": 0.061628760088041086,
+      "positive_fraction_holdout": 0.06153846153846154,
+      "champion_point": 0.0,
+      "challenger_point": 0.0,
+      "difference_point": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.0,
+      "outcome": "INCONCLUSIVE",
+      "parsimony_flag_rate": 0.24785688963226304,
+      "handback_rate": 0.002197802197802198,
+      "forced_by_parsimony": false
+    },
+    {
+      "regime_name": "stress",
+      "n_train": 1363,
+      "n_holdout": 910,
+      "positive_fraction_train": 0.019809244314013204,
+      "positive_fraction_holdout": 0.01978021978021978,
+      "champion_point": 0.0,
+      "challenger_point": 0.0,
+      "difference_point": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.0,
+      "outcome": "INCONCLUSIVE",
+      "parsimony_flag_rate": 0.08733862944119784,
+      "handback_rate": 0.0,
+      "forced_by_parsimony": false
+    },
+    {
+      "regime_name": "post_stress",
+      "n_train": 1363,
+      "n_holdout": 910,
+      "positive_fraction_train": 0.015407190022010272,
+      "positive_fraction_holdout": 0.015384615384615385,
+      "champion_point": 0.2608695652173913,
+      "challenger_point": 0.0,
+      "difference_point": -0.2608695652173913,
+      "ci_lower": -0.5,
+      "ci_upper": 0.0,
+      "outcome": "INCONCLUSIVE",
+      "parsimony_flag_rate": 0.20494957569749447,
+      "handback_rate": 0.00989010989010989,
+      "forced_by_parsimony": false
+    }
+  ],
+  "seed": 42,
+  "metric_name": "f1",
+  "timestamp": "2026-12-08T13:28:35.079582+00:00",
+  "run_digest": "31a043342cd4c070929ade8606ba945139dfd3da21f3f2fbf9a481ce45a2aa2d"
+}
