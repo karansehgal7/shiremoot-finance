@@ -169,6 +169,34 @@ bootstrap CI, metric name, and seed, so the audit trail is
 reproducible.
 
 % ===================================================================
+% ===================================================================
+\section{Empirical Results}
+% ===================================================================
+
+We evaluate on the Taiwanese BUSN9860 dataset ($n{=}6{,}819$, positive
+rate $3.23\%$) split into three temporal regimes and the Polish
+Companies Bankruptcy dataset ($n{=}43{,}405$, positive rate $4.82\%$)
+split by 5 forecast horizons. Per regime we fit the SMOTE+stacked
+ensemble champion and the PyTorch MLP challenger on 60\% train and
+score on 40\% holdout, with a 1000-replicate bootstrap CI of the F1
+difference. Full tables appear in the companion methods
+paper~\cite{shielded_qmdp_methods}; here we summarise the behavioural
+result that drives the workshop claim.
+
+On BUSN9860 all three temporal regimes resolve to \textsc{inconclusive}
+at the SS1/23-mandated conservative operating threshold $\theta=0.5$.
+This is the central contribution: under severe class imbalance the
+shielded controller refuses to commit, exactly as the four-layer
+invariant is written to produce. On the Polish panel four of five
+horizons resolve to \textsc{champion\_wins} (\texttt{year\_1} through
+\texttt{year\_5}, excluding \texttt{year\_3}), and \texttt{year\_3}
+collapses to \textsc{inconclusive}. Verdict distribution tracks
+operating difficulty.
+
+Full reproducibility artefacts (\texttt{slice10\_results\_*.json} with
+SHA-256 digests) ship with Shiremoot Finance at commit
+\texttt{506f3dc} or later.
+
 \section{Discussion}
 % ===================================================================
 
