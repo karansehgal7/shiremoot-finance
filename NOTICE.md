@@ -1,4 +1,4 @@
-﻿# NOTICE
+# NOTICE
 
 ## Research artefact — public, proprietary, patent-pending
 
@@ -6,7 +6,6 @@ This repository is a **public research artefact** published to establish
 the technical record for:
 
 - IEEE Cyber-AI 2026 paper (Submission #4554, accepted 18 June 2026)
-- Royal Academy of Engineering Route 4 (Exceptional Talent) evidence pack
 - PhD research-candidate evidence pack
 - Future UK Innovator Founder visa supporting documentation
 

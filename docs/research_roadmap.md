@@ -204,17 +204,13 @@ Shiremoot Climate Core ─── Shiremoot Climate Scope3  (parallel lane; opens
 
 ---
 
-## Evidence compounding — RAEng Route 4 and Royal Society Global Talent
+## Research-contribution framing
 
-The programme's design places each sub-product as an independently defensible research contribution that compounds across two parallel UK endorsement routes:
+The programme's design places each sub-product as an independently defensible research contribution. Every artefact in this repository, and in every sibling sub-product repository, is structured as sole-independent-contribution research — external pull requests on core modules are not accepted; contributions to tests, documentation, and scripts may be accepted at the discretion of the maintainer under a signed Contributor Licence Agreement.
 
-- **Royal Academy of Engineering — Global Talent, Route 4** (application URN2026RAE0351, currently under evaluation by the endorsing body). The applied-engineering framing of the programme — reference implementations, reproducibility artefacts, PRA-aligned regulatory evidence, continuous integration gates — maps directly to the RAEng Route 4 "exceptional promise" criteria.
-- **Royal Society — Global Talent** (parallel application in preparation). The scientific-research framing of the programme — Q-MDP mathematical foundations, bootstrap-CI falsifiable hypothesis verification, publication ladder across IEEE / ACM / Royal Society venues — maps to the Royal Society's "world-leading research" criteria.
-
-Every artefact in this repository, and in every sibling sub-product repository, is structured as sole-independent-contribution evidence. External pull requests on core modules are not accepted; contributions to tests, documentation, and scripts may be accepted under a signed Contributor Licence Agreement.
+Each sub-product is intended to stand on its own at peer-reviewed venues (IEEE IJCNN, IEEE TNNLS, IEEE TAI, ACM FAccT, NeurIPS / ICML / ICLR safe-ML workshops, and related trust, safety, and governance venues), with public reproducibility artefacts to enable independent reviewer verification.
 
 ---
-
 ## Research-integrity commitments
 
 1. **Citation faithfulness.** Every empirical claim references its primary source; every regulatory claim references the supervisory document by number and section.
