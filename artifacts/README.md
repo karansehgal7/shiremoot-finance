@@ -7,9 +7,9 @@ Reproducible per-regime champion-vs-challenger results from
 
 | File | Produced by |
 |---|---|
-| `slice10_results_synthetic.json` | CI pipeline on synthetic benchmark |
-| `slice10_results_busn9860.json`  | Local real-data run on Taiwanese Kaggle BUSN9860 |
-| `slice10_results_polish.json`    | Robustness secondary on Polish Companies Bankruptcy (UCI) |
+| `empirical_results_synthetic.json` | CI pipeline on synthetic benchmark |
+| `empirical_results_busn9860.json`  | Local real-data run on Taiwanese Kaggle BUSN9860 |
+| `empirical_results_polish.json`    | Robustness secondary on Polish Companies Bankruptcy (UCI) |
 
 ## .gitignore
 
@@ -37,5 +37,5 @@ runner = EmpiricalRunner(
 )
 import numpy as np
 result = runner.run(X, y, meta, time_index=np.arange(len(y)))
-write_run_result(result, Path("artifacts/slice10_results_busn9860.json"))
+write_run_result(result, Path("artifacts/empirical_results_busn9860.json"))
 ```

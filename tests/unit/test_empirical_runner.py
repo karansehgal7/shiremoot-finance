@@ -169,7 +169,7 @@ class TestEmpiricalRunner:
             splitter=splitter,
         )
         result = runner.run(X, y, meta, time_index=np.arange(len(y)))
-        out = tmp_path / "artifacts" / "slice10_results.json"
+        out = tmp_path / "artifacts" / "empirical_results.json"
         write_run_result(result, out)
         assert out.exists()
         assert len(out.read_text()) > 0

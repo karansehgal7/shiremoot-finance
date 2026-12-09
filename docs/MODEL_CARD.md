@@ -111,7 +111,7 @@ python scripts/demo_shielded_qmdp.py --reference-only
 
 Expected final line: *"All H1-H6 verdicts match the paper's published findings. The shield fires where it should."*
 
-For the full empirical pipeline, see `scripts/run_slice10_empirical.py` (requires BUSN9860 CSV at `data/busn9860.csv` and consolidated Polish CSV at `data/polish_bankruptcy.csv`).
+For the full empirical pipeline, see `scripts/run_empirical.py` (requires BUSN9860 CSV at `data/busn9860.csv` and consolidated Polish CSV at `data/polish_bankruptcy.csv`).
 
 Run digests from the published evaluation: `31a04334cd4c...` (BUSN9860) and `a39d60f5a9f5...` (Polish), both seeded at 42, 1,000 bootstrap replicates.
 

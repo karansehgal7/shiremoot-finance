@@ -12,7 +12,7 @@ Pipeline:
                 fit challenger (PyTorchNNChallenger, Commit 5) on train
                 BootstrapComparator.compare(champion, challenger, holdout)
                 → ChampionChallengerVerdict
-            → aggregate → write artifacts/slice10_results.json
+            → aggregate → write artifacts/empirical_results.json
 
 The champion-challenger fitting is PLUGGABLE — the runner accepts any
 object exposing `.fit(X, y)` + `.predict_proba(X)`. This keeps the
@@ -104,7 +104,7 @@ class EmpiricalRunResult:
     run_digest: str
 
     def to_json(self) -> str:
-        """Serialise to JSON for artifacts/slice10_results.json."""
+        """Serialise to JSON for artifacts/empirical_results.json."""
         payload: dict = {
             "dataset_meta": self.dataset_meta,
             "regime_verdicts": self.regime_verdicts,

@@ -4,9 +4,9 @@ Shared fixtures for the Slice 10.5 W4 hypothesis integration test suite.
 Each test loads TWO ground-truth datasets:
   1. The committed reference snapshot at tests/integration/fixtures/
      (always present; CI uses this).
-  2. The locally-generated artefact at artifacts/slice10_results_*.json
+  2. The locally-generated artefact at artifacts/empirical_results_*.json
      (gitignored, present only when the operator has run
-     scripts/run_slice10_empirical.py — tests use it as an additional
+     scripts/run_empirical.py — tests use it as an additional
      cross-check when it exists).
 
 The reference snapshots were frozen at run_digest 31a04334... (BUSN9860)
@@ -55,7 +55,7 @@ def reference_polish() -> dict[str, Any]:
 
 @pytest.fixture(scope="session")
 def local_busn9860() -> dict[str, Any] | None:
-    path = _LOCAL_ARTIFACTS_DIR / "slice10_results_busn9860.json"
+    path = _LOCAL_ARTIFACTS_DIR / "empirical_results_busn9860.json"
     if not path.exists():
         return None
     return _load_json(path)
@@ -63,7 +63,7 @@ def local_busn9860() -> dict[str, Any] | None:
 
 @pytest.fixture(scope="session")
 def local_polish() -> dict[str, Any] | None:
-    path = _LOCAL_ARTIFACTS_DIR / "slice10_results_polish.json"
+    path = _LOCAL_ARTIFACTS_DIR / "empirical_results_polish.json"
     if not path.exists():
         return None
     return _load_json(path)
