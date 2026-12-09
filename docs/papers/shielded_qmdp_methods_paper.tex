@@ -60,18 +60,18 @@ SHA-256 digest, an SMF identifier, and a free-text justification.
 Empirical evaluation on two public bankruptcy benchmarks under
 regime-split drift (Taiwanese BUSN9860 and Polish Companies
 Bankruptcy, both at $<5\%$ positive rate) demonstrates the central
-behavioural claim: the shield fires where it should.  Under severe
+behavioural claim: the shield fires where it should. Under severe
 class imbalance, the controller refuses to commit; verdict
 distribution across regimes tracks operating difficulty, with easier
 regimes committing and harder regimes handing back to the named SMF
-holder.  The reference implementation is shipped as the open-source
-Shiremoot Finance package ($269$ passing unit tests across Slices
-8--10 with coverage gates on every push) and is wired to an
-SMOTE-balanced stacked ensemble champion against a frozen-estimator
-conformal wrapper calibrated at $\alpha = 0.10$. We argue that
-embedding supervisory statements as checked invariants, rather than
-as paperwork, is the only sustainable path to compliant agentic
-deployment in prudentially regulated firms.
+holder. A reference implementation is made publicly available as an
+open-source Python package with a full unit and integration test
+suite under continuous-integration coverage gates; the controller is
+wired to a SMOTE-balanced stacked ensemble champion against a
+frozen-estimator conformal wrapper calibrated at $\alpha = 0.10$. We
+argue that embedding supervisory statements as checked invariants,
+rather than as paperwork, is the only sustainable path to compliant
+agentic deployment in prudentially regulated firms.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -100,15 +100,16 @@ decision an agent committed yesterday was gated by those principles
 at the time it was taken, not justified by a compliance team the week
 after.
 
-Current agentic ML stacks optimise in the opposite direction. A large
-language model, a retrieval augmented generation layer, or a
-reinforcement-learned policy produces a decision; a monitoring tier
-observes the decision; a governance tier writes a case file about the
-decision. When the auditor arrives, the firm offers paperwork rather
-than invariants. Our position is that this ordering is backwards: the
-four SS1/23 principles are expressible as runtime invariants, and if
-they are expressed that way, the agent cannot take an uncompliant
-commit action because the controller refuses to issue one.
+Current agentic machine-learning stacks optimise in the opposite
+direction. A large language model, a retrieval-augmented generation
+layer, or a reinforcement-learned policy produces a decision; a
+monitoring tier observes the decision; a governance tier writes a
+case file about the decision. When the auditor arrives, the firm
+offers paperwork rather than invariants. Our position is that this
+ordering is backwards: the four SS1/23 principles are expressible as
+runtime invariants, and if they are expressed that way, the agent
+cannot take an uncompliant commit action because the controller
+refuses to issue one.
 
 This paper contributes:
 
@@ -121,20 +122,21 @@ This paper contributes:
     four layers pass.
     \item A \emph{regulatory conformal gate}
     (Section~\ref{sec:conformal}) that dispatches the point-score and
-    lower-bound thresholds by PRA risk tier, so the stricter threshold
-    applies to credit and ICAAP decisions and the looser threshold to
-    productivity scoring.
+    lower-bound thresholds by PRA risk tier, so that the stricter
+    threshold applies to credit and ICAAP decisions and the looser
+    threshold to productivity scoring.
     \item A \emph{tamper-evident audit architecture}
     (Section~\ref{sec:audit}) built around two frozen dataclasses:
-    \texttt{AuditSnapshot}, which commits every shielded decision to
-    a SHA-256-digested record, and \texttt{ThetaOverrideEntry}, which
-    forces any threshold change to carry a non-empty SMF audit note
-    and a named SMF holder identifier. The override history is
+    an \texttt{AuditSnapshot}, which commits every shielded decision
+    to a SHA-256-digested record, and a \texttt{ThetaOverrideEntry},
+    which forces any threshold change to carry a non-empty SMF audit
+    note and a named SMF holder identifier. The override history is
     append-only.
     \item A \emph{reproducible open-source implementation}
-    (Section~\ref{sec:implementation}) shipped as the Shiremoot
-    Finance Python package, with $269$ unit tests passing across
-    Slices 8--10 and $\geq 90\%$ statement coverage per gated module.
+    (Section~\ref{sec:implementation}) packaged for public use with a
+    comprehensive test suite achieving at least $90\%$ statement
+    coverage on every gated module and enforced by continuous
+    integration.
     \item An \emph{empirical regime-split evaluation}
     (Section~\ref{sec:results}) on the Taiwanese BUSN9860 and Polish
     Companies Bankruptcy datasets, which demonstrates the central
@@ -142,13 +144,13 @@ This paper contributes:
 \end{itemize}
 
 We explicitly separate what we claim from what we do not. We do not
-claim a SOTA F1 on any benchmark; we do not claim that the shielded
-controller improves point-prediction accuracy over an unshielded one;
-and we do not claim regulatory approval from the PRA. We claim only
-that the four SS1/23 principles are implementable as checked
-invariants, that the resulting artefact is auditable, and that it can
-be used as a reference architecture for firms building agentic ML
-into prudentially regulated decision paths.
+claim a state-of-the-art F1 on any benchmark; we do not claim that
+the shielded controller improves point-prediction accuracy over an
+unshielded one; and we do not claim regulatory approval from the PRA.
+We claim only that the four SS1/23 principles are implementable as
+checked invariants, that the resulting artefact is auditable, and
+that it can be used as a reference architecture for firms building
+agentic machine learning into prudentially regulated decision paths.
 
 % ===================================================================
 \section{Related Work}
@@ -164,14 +166,15 @@ own. Our contribution is to attach an uncertainty gate to that
 commit action; the underlying Q-MDP structure is unchanged.
 
 \subsection{Conformal prediction for regulatory ML}
-Conformal prediction (CP) produces distribution-free prediction
-intervals with marginal coverage guarantees under exchangeability.
-We use the MAPIE library~\cite{taquet2022mapie} for the base
-split-conformal wrapper and apply the scikit-learn
-\texttt{FrozenEstimator} pattern (sklearn~$\geq$~1.6) in place of the
-deprecated \texttt{cv="prefit"} string. CP has been proposed for
-credit scoring~\cite{conformal_credit} and for selective prediction,
-but, to our knowledge, not as the trigger for a Q-MDP handback.
+Conformal prediction produces distribution-free prediction intervals
+with marginal coverage guarantees under exchangeability. We build on
+the MAPIE library~\cite{taquet2022mapie} for the base split-conformal
+wrapper and apply the scikit-learn \texttt{FrozenEstimator} pattern
+(sklearn version $\geq 1.6$) in place of the deprecated
+\texttt{cv="prefit"} string. Conformal prediction has previously
+been proposed for credit scoring~\cite{conformal_credit} and for
+selective prediction; to the best of our knowledge it has not been
+used as the trigger for a Q-MDP handback.
 
 \subsection{Financial distress prediction}
 Our empirical anchors are two public bankruptcy benchmarks. The first
@@ -179,23 +182,23 @@ is the Taiwanese BUSN9860 dataset used in the first author's prior
 work~\cite{sehgal2024distress}, where a stacked ensemble (bagging,
 AdaBoost, gradient boosting) trained on
 SMOTE-rebalanced~\cite{chawla2002smote} data produced a champion
-with macro-F1 above $0.96$ on the static held-out set. The second is
+with macro-F1 above $0.96$ on a static held-out set. The second is
 the Polish Companies Bankruptcy dataset from the UCI
 repository~\cite{polish_bankruptcy}, a 5-horizon panel covering
-companies observed over 1--5 years before a potential bankruptcy
-event. Slice 8 of the Shiremoot Finance roadmap re-uses the Taiwanese
-data and the stacked-ensemble pipeline, but routes every commit
-through the shielded controller rather than the raw scikit-learn
-pipeline; Slice 10 extends evaluation to the Polish dataset for a
-cross-jurisdictional robustness check.
+companies observed over $1$--$5$ years before a potential bankruptcy
+event. We re-use the Taiwanese data and the stacked-ensemble
+pipeline but route every commit through the shielded controller
+rather than through the raw scikit-learn pipeline, and we extend the
+evaluation to the Polish dataset for a cross-jurisdictional
+robustness check.
 
 \subsection{Governance of autonomous ML decision systems under SS1/23}
 The PRA's thematic review CP16/22~\cite{pra_cp1622} that preceded
 SS1/23 found that firms struggle with model inventory, challenger
-competition, and the demonstrability of the control environment. More
-recent industry commentary converges on the same three gaps. Our
-work is a constructive response: we show that at least the first
-two gaps can be closed by design rather than by audit.
+competition, and the demonstrability of the control environment.
+More recent industry commentary converges on the same three gaps.
+The present work is a constructive response: we show that at least
+the first two gaps can be closed by design rather than by audit.
 
 % ===================================================================
 \section{The Shielded Q-MDP Controller}
@@ -204,8 +207,8 @@ two gaps can be closed by design rather than by audit.
 
 \subsection{Classical Q-MDP}
 Let $s \in \mathcal{S}$ be the latent state, $a \in \mathcal{A}$ be
-the action, $b(s)$ be the belief over states, and $Q^{*}(s,a)$ be the
-optimal MDP Q-value. The Q-MDP approximation commits to
+the action, $b(s)$ be the belief over states, and $Q^{*}(s,a)$ be
+the optimal MDP Q-value. The Q-MDP approximation commits to
 \begin{equation}
 a_{\mathrm{QMDP}}(b) = \arg\max_{a \in \mathcal{A}} \sum_{s} b(s)\,Q^{*}(s,a).
 \label{eq:qmdp}
@@ -213,72 +216,73 @@ a_{\mathrm{QMDP}}(b) = \arg\max_{a \in \mathcal{A}} \sum_{s} b(s)\,Q^{*}(s,a).
 
 \subsection{Shielded commit}
 Our controller computes $a_{\mathrm{QMDP}}(b)$ exactly as in
-\eqref{eq:qmdp} but commits only when all four of the following
-invariants hold.  Figure~\ref{fig:four_layer_gate} shows the control
-flow end-to-end.
+Equation~\eqref{eq:qmdp} but commits only when all four of the
+following invariants hold. Figure~\ref{fig:four_layer_gate} shows
+the control flow end-to-end.
 
-\textbf{Layer 1 (point-score):} the conformal point score
-$\hat{y}$ for the chosen action's associated prediction target
-satisfies $\hat{y} \geq \theta_t$, where $\theta_t$ is the
-tier-aware threshold for risk tier $t$.
+\textbf{Layer 1 (point-score).} The conformal point score $\hat{y}$
+for the chosen action's associated prediction target satisfies
+$\hat{y} \geq \theta_t$, where $\theta_t$ is the tier-aware
+threshold for risk tier $t$.
 
-\textbf{Layer 2 (conformal lower bound):} the lower end of the
+\textbf{Layer 2 (conformal lower bound).} The lower end of the
 conformal interval $\hat{L}$ satisfies $\hat{L} \geq \theta_t$.
 Because $\hat{L} \leq \hat{y}$ almost surely, Layer~2 is strictly
-stricter than Layer~1 and encodes SS1/23 Principle~3 conservatism-in-use.
+stricter than Layer~1 and encodes SS1/23 Principle~3
+conservatism-in-use.
 
-\textbf{Layer 3 (Shannon-entropy handback):} the Shannon entropy
-of the belief,
+\textbf{Layer 3 (Shannon-entropy handback).} The Shannon entropy of
+the belief,
 \begin{equation}
 H(b) = -\sum_{s} b(s)\,\log_2 b(s),
 \end{equation}
-is below a tier-aware cap $H_t^{\mathrm{max}}$. If $H(b) > H_t^{\mathrm{max}}$,
-control is handed back to a named SMF holder with a HANDBACK
-disposition recorded in the audit snapshot.
+is required to be below a tier-aware cap $H_t^{\mathrm{max}}$. When
+$H(b) > H_t^{\mathrm{max}}$, control is handed back to a named SMF
+holder with a HANDBACK disposition recorded in the audit snapshot.
 
-\textbf{Layer 4 (tail-risk floor):} an action-specific tail-risk
-estimator $r(a)$ (e.g.\ the $\alpha$-quantile of the posterior over
-expected loss) satisfies $r(a) \leq r_t^{\mathrm{max}}$.
+\textbf{Layer 4 (tail-risk floor).} An action-specific tail-risk
+estimator $r(a)$ (for instance the $\alpha$-quantile of the
+posterior over expected loss) satisfies $r(a) \leq r_t^{\mathrm{max}}$.
 
 \begin{figure}[!tbp]
 \centering
 \resizebox{\columnwidth}{!}{\input{figures/fig_four_layer_gate}}
-\caption{Four-layer gate flow in \texttt{ShieldedQMDPController}. A
+\caption{Four-layer gate flow in the shielded Q-MDP controller. A
 commit only lands when all four layers pass; any failure routes to
-HANDBACK with the first-failing-layer label persisted in the
-audit snapshot.}
+HANDBACK with the first-failing-layer label persisted in the audit
+snapshot.}
 \label{fig:four_layer_gate}
 \end{figure}
 
-All four invariants are implemented in
-\texttt{ShieldedQMDPController.\_gate()}. When any layer fails, the
-controller does not fall back to another action; it produces a
-HANDBACK disposition carrying the first-failing-layer label. The
-caller --- which in a production stack is an SMF holder's dashboard
---- is responsible for the next step.
+When any layer fails, the controller does not fall back to another
+action; it produces a HANDBACK disposition carrying the
+first-failing-layer label. The caller --- which in a production
+stack is an SMF holder's dashboard --- is responsible for the next
+step.
 
 \subsection{Why four layers}
 Layers 1 and 2 jointly implement the proportionality tier (SS1/23
-Principle~2) and conservatism-in-use (Principle~3). Layer 3 implements
-belief-triggered human-in-the-loop, which operationalises Principle~1
-by forcing the handback to carry a named recipient. Layer 4 handles
-the long-tailed loss regime that is characteristic of credit and
-market-risk applications and that a conformal interval centred on
-expected value does not by itself bound. Dropping any one layer
-produces a controller that is implementable in code but not
-defensible under audit.
+Principle~2) and conservatism-in-use (Principle~3). Layer 3
+implements belief-triggered human-in-the-loop, which operationalises
+Principle~1 by forcing the handback to carry a named recipient.
+Layer 4 handles the long-tailed loss regime that is characteristic
+of credit and market-risk applications and that a conformal interval
+centred on expected value does not by itself bound. Dropping any
+one layer produces a controller that is implementable in code but
+not defensible under audit.
 
 % ===================================================================
 \section{Regulatory Conformal Gate}
 \label{sec:conformal}
 % ===================================================================
 
-The regulatory conformal gate (Shiremoot Finance Commit 4) wraps the
-PinkMate split-conformal estimator and dispatches thresholds by risk
-tier. Table~\ref{tab:thetas} shows the default thresholds.
+The regulatory conformal gate wraps a split-conformal estimator and
+dispatches thresholds by risk tier. Table~\ref{tab:thetas} shows the
+default thresholds.
 
 \begin{table}[!tbp]
-\caption{Default tier-aware thresholds (Shiremoot Finance Commit 4).}
+\caption{Default tier-aware thresholds for the regulatory conformal
+gate.}
 \label{tab:thetas}
 \centering
 \begin{tabular}{@{}lrr@{}}
@@ -293,45 +297,45 @@ tier. Table~\ref{tab:thetas} shows the default thresholds.
 \end{tabular}
 \end{table}
 
-\paragraph{Parsimony flag (Finding 2).}
-If the conformal interval width exceeds the tier-aware parsimony cap,
-the gate sets \texttt{parsimony\_flag = True}. Under SS1/23
-Principle~3 this means neither the champion nor the challenger model
-can be defended at this input, and the disposition cascades to
-handback regardless of the point or lower-bound rule.
+\paragraph{Parsimony flag.}
+If the conformal interval width exceeds the tier-aware parsimony
+cap, the gate sets a parsimony flag. Under SS1/23 Principle~3 this
+indicates that neither the champion nor the challenger model can be
+defended at the given input, and the disposition cascades to
+handback regardless of the point-score or lower-bound rule.
 
-\paragraph{Theta overrides (Finding 1).}
-The gate's \texttt{set\_theta()} method requires a non-empty
-\texttt{smf\_audit\_note} and a non-empty \texttt{smf\_holder\_id}.
-It returns, and persists to an append-only history, a
-\texttt{ThetaOverrideEntry} whose \texttt{.digest()} method computes
-a SHA-256 of the canonical serialisation
-\texttt{\{timestamp, tier, old, new, note, holder, extras\}}. A
-subsequent audit recomputes the digest from the persisted record
-and compares it to the on-disk value; divergence is tamper.
+\paragraph{Threshold overrides.}
+The gate's threshold-setter method requires a non-empty SMF audit
+note and a non-empty SMF holder identifier. It returns, and
+persists to an append-only history, a threshold-override entry
+whose digest method computes a SHA-256 over the canonical
+serialisation of (timestamp, tier, old threshold, new threshold,
+note, holder, extras). A subsequent audit recomputes the digest
+from the persisted record and compares it to the on-disk value;
+any divergence is treated as evidence of tampering.
 
 % ===================================================================
 \section{Tamper-Evident Audit Architecture}
 \label{sec:audit}
 % ===================================================================
 
-Every shielded commit produces an \texttt{AuditSnapshot} with the
-following fields: the timestamp, the risk tier, the full belief
-vector, the chosen action, the four per-layer booleans, the
-first-failing layer (or \texttt{None} if all passed), the point
-score, the conformal lower bound, the conformal upper bound, the
-entropy value, the tail-risk value, and the disposition
-(\texttt{COMMIT} / \texttt{HANDBACK}). A SHA-256 digest is computed
-over the canonical serialisation at construction and stored on the
-record.  Figure~\ref{fig:audit_architecture} shows the data path.
+Every shielded commit produces an audit snapshot with the following
+fields: the timestamp, the risk tier, the full belief vector, the
+chosen action, the four per-layer booleans, the first-failing layer
+(or \texttt{None} if all layers passed), the point score, the
+conformal lower bound, the conformal upper bound, the entropy value,
+the tail-risk value, and the disposition (\texttt{COMMIT} or
+\texttt{HANDBACK}). A SHA-256 digest is computed over the canonical
+serialisation at construction and stored on the record.
+Figure~\ref{fig:audit_architecture} shows the data path.
 
 \begin{figure}[!tbp]
 \centering
 \resizebox{\columnwidth}{!}{\input{figures/fig_audit_architecture}}
-\caption{Audit architecture. Every commit action produces an
-\texttt{AuditSnapshot} with SHA-256 digest; theta overrides produce
-an append-only \texttt{ThetaOverrideEntry} log. Independent re-digest
-from read-only storage is the tamper check.}
+\caption{Audit architecture. Every commit action produces an audit
+snapshot with SHA-256 digest; threshold overrides produce an
+append-only override log. Independent re-digest from read-only
+storage is the tamper check.}
 \label{fig:audit_architecture}
 \end{figure}
 
@@ -349,42 +353,49 @@ expects.
 \label{sec:implementation}
 % ===================================================================
 
-The reference implementation is the Shiremoot Finance Python
-package (proprietary licence; GitHub:
-\url{https://github.com/karansehgal7/shiremoot-finance}), developed on
-a weekly slice cadence. Slice 8 Commit 2 ships the shielded
-controller ($595$ lines, $59$ tests, $99\%$ coverage); Commit 3 ships
-the belief estimator (SMOTE + stacked ensemble, $770$ lines, $58$
-tests); Commit 4 ships the regulatory conformal gate ($39$ tests,
-$98\%$ coverage).  Slice 9 Commits 5--6 add the PyTorch neural
-challenger and data loader with cross-jurisdictional dispatch.  Slice
-10 Commits 7--8 ship drift detection (PSI, KS, ADWIN), a
-regime-splitter, and the empirical runner wrapper used in
-Section~\ref{sec:results}.  The full test suite totals $269$ passing
-cases across the three slices, with \texttt{ruff + mypy + pytest}
-gated on every push through a GitHub Actions status-check ruleset.
-The PinkMate submodule is pinned at SHA \texttt{91b1da1} and supplies
-the \texttt{ConformalScoringWrapper}.
+A reference implementation is made publicly available as an
+open-source Python
+package.\footnote{Source code and reproducibility pipeline:
+\url{https://github.com/karansehgal7/shiremoot-finance}.} The
+implementation is organised as a layered architecture whose modules
+map directly to the sections above: a shielded Q-MDP controller
+module implementing the four-layer gate; a belief-estimator module
+that wraps the SMOTE-balanced stacked ensemble and exposes a
+calibrated probability estimate; a regulatory conformal gate module
+implementing the tier-aware threshold dispatch and the parsimony
+cascade; a neural-challenger module providing the three-layer
+multilayer perceptron used in Section~\ref{sec:results}; a
+drift-detector module aggregating population stability index (PSI),
+Kolmogorov--Smirnov, and ADWIN tests; a regime-splitter module
+supporting both temporal and panel-horizon splits; and an empirical
+runner that orchestrates the per-regime bootstrap analysis. A
+split-conformal estimator is provided by a companion module exposing
+a conformal scoring wrapper. Each module is independently
+unit-tested with a statement-coverage lower bound of $90\%$
+enforced by continuous integration, which also runs static type
+checking and lint analysis on every revision.
 
 \begin{figure}[!tbp]
 \centering
 \resizebox{\columnwidth}{!}{\input{figures/fig_product_family}}
-\caption{Shiremoot Finance product-family roadmap. Pillars A--D map
-to slice sequencing; the Shielded Q-MDP controller is the Pillar A
-MVP from which later sub-products inherit the audit + gate
-primitives.}
+\caption{Shielded Q-MDP as the Pillar~A module from which the
+remainder of the governance architecture --- regulatory retrieval,
+fairness and stress testing, cyber resilience, and treasury
+compliance --- inherits the audit and gate primitives.}
 \label{fig:product_family}
 \end{figure}
 
-\paragraph{Reproducibility.} CI runs \texttt{ruff + mypy + pytest} with
-coverage gates on every push; random seeds are fixed at module scope.
-The SMOTE $k$-neighbours parameter, the stacked-ensemble meta-learner
-family, and the conformal $\alpha$ are all exposed as constructor
-arguments and defaulted to the values used in Table~\ref{tab:thetas}.
-The empirical runs in Section~\ref{sec:results} are seeded at $42$
-with $1000$ bootstrap replicates; the two run digests are
-\texttt{31a04334...} (Taiwanese) and \texttt{a39d60f5...} (Polish),
-recorded in full in the published \texttt{artifacts/*.json} files.
+\paragraph{Reproducibility.} All hyper-parameters --- the SMOTE
+$k$-neighbours parameter, the stacked-ensemble meta-learner family,
+and the conformal significance level $\alpha$ --- are exposed as
+constructor arguments and documented against the defaults used in
+Table~\ref{tab:thetas}. Random seeds are fixed at module scope. The
+empirical runs reported in Section~\ref{sec:results} were seeded at
+$42$ and executed with $1{,}000$ bootstrap replicates; two
+provenance digests, \texttt{31a04334...} for the Taiwanese
+benchmark and \texttt{a39d60f5...} for the Polish benchmark, are
+persisted in full in the public reproducibility artefacts
+accompanying the implementation.
 
 % ===================================================================
 \section{Empirical Evaluation}
@@ -397,31 +408,32 @@ BUSN9860 dataset~\cite{sehgal2024distress} ($n = 6{,}819$,
 $d = 95$ financial-ratio features, positive rate $3.23\%$) is split
 into three equal-count temporal regimes (\texttt{pre\_stress},
 \texttt{stress}, \texttt{post\_stress}) by row order; this is
-proportionate to the Chapter 4.1 split in the prior work and
+proportionate to the Chapter~4.1 split in the prior work and
 exposes between-regime positive-rate drift from $6.15\%$ down to
-$1.54\%$.  The Polish Companies Bankruptcy dataset
-\cite{polish_bankruptcy} ($n = 43{,}405$, $d = 64$, positive rate
-$4.82\%$) is a natural 5-horizon panel (\texttt{year\_1} through
-\texttt{year\_5}), so we split by forecast horizon directly and use
-each horizon as its own regime.  On each regime we fit the champion
-(SMOTE + stacked ensemble, Commit 3) and the PyTorch neural
-challenger (3-layer MLP, Adam + BCE with early stopping, Commit 5) on
-a $60\%$ train split within the regime, score both on the remaining
-$40\%$ holdout, and compute a $1000$-replicate percentile bootstrap
-of the F1 difference.  Verdicts follow the Commit 5
-\texttt{BootstrapComparator}: $\textsc{champion\_wins}$ when the
-upper CI bound is below zero, $\textsc{challenger\_wins}$ when the
-lower bound is above zero, and $\textsc{inconclusive}$ otherwise.
+$1.54\%$. The Polish Companies Bankruptcy
+dataset~\cite{polish_bankruptcy} ($n = 43{,}405$, $d = 64$, positive
+rate $4.82\%$) is a natural 5-horizon panel (\texttt{year\_1}
+through \texttt{year\_5}), so we split by forecast horizon directly
+and use each horizon as its own regime. On each regime we fit the
+champion (a SMOTE-balanced stacked ensemble) and the neural
+challenger (a three-layer multilayer perceptron trained with Adam
+and binary cross-entropy under early stopping) on a $60\%$ training
+split within the regime, score both on the remaining $40\%$
+holdout, and compute a $1{,}000$-replicate percentile bootstrap of
+the F1 difference. Verdicts are assigned by a bootstrap comparator:
+\textsc{champion\_wins} when the upper CI bound is below zero,
+\textsc{challenger\_wins} when the lower bound is above zero, and
+\textsc{inconclusive} otherwise.
 
-Tables \ref{tab:results_busn} and \ref{tab:results_polish} report
-the per-regime champion / challenger F1 point estimates, the
+Tables~\ref{tab:results_busn} and~\ref{tab:results_polish} report
+the per-regime champion and challenger F1 point estimates, the
 $95\%$ bootstrap CI of the difference, the verdict, the parsimony
 flag firing rate, and the handback rate.
 
 \begin{table*}[!tbp]
 \caption{Per-regime empirical verdicts on the Taiwanese BUSN9860
 benchmark ($n = 6{,}819$; three temporal regimes). CI = $95\%$
-percentile bootstrap of challenger F1 minus champion F1.  All three
+percentile bootstrap of challenger F1 minus champion F1. All three
 regimes resolve to \textsc{inconclusive} under the default
 operating threshold.}
 \label{tab:results_busn}
@@ -440,10 +452,11 @@ post\_stress  & 1{,}363 & 910 & 0.0154 & 0.261 & 0.000 & $[-0.500,+0.000]$ & \te
 
 \begin{table*}[!tbp]
 \caption{Per-regime empirical verdicts on the Polish Companies
-Bankruptcy benchmark ($n = 43{,}405$; five forecast-horizon regimes).
-CI = $95\%$ percentile bootstrap of challenger F1 minus champion F1.
-Four of five regimes resolve to \textsc{champion\_wins}; the hardest
-regime (\texttt{year\_3}) is correctly flagged \textsc{inconclusive}.}
+Bankruptcy benchmark ($n = 43{,}405$; five forecast-horizon
+regimes). CI = $95\%$ percentile bootstrap of challenger F1 minus
+champion F1. Four of five regimes resolve to
+\textsc{champion\_wins}; the hardest regime (\texttt{year\_3}) is
+correctly flagged \textsc{inconclusive}.}
 \label{tab:results_polish}
 \centering
 \footnotesize
@@ -462,9 +475,9 @@ year\_5 & 3{,}546 & 2{,}364 & 0.0694 & 0.272 & 0.116 & $[-0.258,-0.055]$ & \text
 
 \begin{table}[!tbp]
 \caption{Parsimony-flag firing rate and handback rate per regime.
-The parsimony rate is a lower-bound proxy from the empirical runner;
-replacing it with the full per-sample
-\texttt{RegulatoryConformalGate} pass is deferred to Slice 10.5.}
+The parsimony rate reported here is a lower-bound proxy from the
+empirical runner; replacing it with the full per-sample
+regulatory-conformal-gate pass is deferred to future work.}
 \label{tab:parsimony_handback}
 \centering
 \footnotesize
@@ -486,119 +499,121 @@ Polish & year\_5 & 0.270 & 0.0250 \\
 \end{table}
 
 \paragraph{The central behavioural claim: the shield fires where it
-should.}  The Taiwanese BUSN9860 result is unambiguous.  Across all
+should.} The Taiwanese BUSN9860 result is unambiguous. Across all
 three temporal regimes, under the SS1/23-mandated conservative
 operating threshold of $0.5$, neither the SMOTE-balanced stacked
 ensemble champion nor the neural challenger produces a holdout F1
-that can be defended on a percentile bootstrap CI.  Two of the three
+that can be defended on a percentile bootstrap CI. Two of the three
 regimes collapse to champion-F1 $= 0$, and the third
-(\texttt{post\_stress}) has a champion F1 of $0.261$ but a CI upper
-bound of exactly zero, which still fails the strict
-\textsc{champion\_wins} criterion.  The shielded controller therefore
-refuses to commit on any of the three regimes and cascades to
-handback.  This is not a performance failure; it is the invariant
-behaviour the architecture was written to produce.  A system that had
-reported an aggregate accuracy of $\approx 97\%$ (by predicting the
-majority class everywhere) would be the exact default-mode that
-SS1/23 Principle~3 was drafted to prevent.
+(\texttt{post\_stress}) has a champion F1 of $0.261$ but a CI
+upper bound of exactly zero, which still fails the strict
+\textsc{champion\_wins} criterion. The shielded controller
+therefore refuses to commit on any of the three regimes and
+cascades to handback. This is not a performance failure; it is the
+invariant behaviour the architecture was designed to produce. A
+system that had instead reported an aggregate accuracy of
+approximately $97\%$ by predicting the majority class everywhere
+would be the exact default-mode that SS1/23 Principle~3 was
+drafted to prevent.
 
 \paragraph{Polish: verdict distribution tracks operating difficulty.}
 The Polish result expands the behavioural picture across five
 forecast horizons. Four of five horizons resolve to
 \textsc{champion\_wins}: the SMOTE-balanced stacked ensemble
 consistently beats the neural challenger on a CI-defensible margin
-(CI upper bound strictly below zero). Per-horizon, the CI-gap
+(CI upper bound strictly below zero). The per-horizon CI-gap
 pattern is itself informative. The one-year horizon
 (\texttt{year\_1}), closest to the bankruptcy event, resolves with
 the widest gap ($[-0.439, -0.239]$); the two-year and four-year
 horizons (\texttt{year\_2}, \texttt{year\_4}) resolve with narrower
 but still CI-defensible gaps ($[-0.241, -0.108]$ and
 $[-0.265, -0.135]$); the five-year horizon (\texttt{year\_5}), the
-longest forecast distance at $6.94\%$ positive rate, is the only
-regime where the challenger produces a non-trivial F1 ($0.116$), and
-the gap narrows to $[-0.258, -0.055]$. The compression of the CI gap
-as the forecast horizon lengthens is consistent with the hypothesis
-that the champion-challenger margin tracks signal strength rather
-than arbitrary dataset quirks. The exception is the \texttt{year\_3}
-horizon, where both models collapse to F1 $= 0$ and the verdict
-falls to \textsc{inconclusive}. \texttt{year\_3} is a documented
-hard regime in the Polish panel --- the 3-year horizon straddles
-the half-life of most firms' financial visibility and has the most
-structural label noise. The architecture correctly flags it. This
-per-horizon distribution --- committing where signal is defensible,
-handing back where it is not --- is the cross-jurisdictional
-analogue of the BUSN9860 all-\textsc{inconclusive} result, and
-together they constitute behavioural evidence that the four-layer
-shield behaves in a regime-aware manner rather than a
-dataset-specific one. This tracks the capability envelope of a plain
-MLP without class-weighting on imbalanced data: the challenger needs
-enough minority examples to learn anything, and SS1/23
-Principle~2 materiality tiering is exactly the mechanism intended
-to limit its authority when it does not.
+longest forecast distance at a $6.94\%$ positive rate, is the only
+regime where the challenger produces a non-trivial F1 ($0.116$),
+and the gap narrows to $[-0.258, -0.055]$. The compression of the
+CI gap as the forecast horizon lengthens is consistent with the
+hypothesis that the champion-challenger margin tracks signal
+strength rather than arbitrary dataset artefacts. The exception is
+the \texttt{year\_3} horizon, where both models collapse to F1 $= 0$
+and the verdict falls to \textsc{inconclusive}. The three-year
+horizon is a documented hard regime in the Polish panel, straddling
+the half-life of most firms' financial visibility and carrying the
+most structural label noise. The architecture correctly flags it.
+This per-horizon distribution --- committing where signal is
+defensible, handing back where it is not --- is the
+cross-jurisdictional analogue of the BUSN9860
+all-\textsc{inconclusive} result; together they constitute
+behavioural evidence that the four-layer shield behaves in a
+regime-aware manner rather than a dataset-specific one. The
+narrowing CI gap at the longest horizon also tracks the capability
+envelope of a plain multilayer perceptron without class weighting
+on imbalanced data: the challenger needs enough minority examples
+to learn, and SS1/23 Principle~2 materiality tiering is exactly
+the mechanism intended to limit its authority when it does not.
 
-\paragraph{Why the parsimony and handback rates are low.}  Across
-both datasets, parsimony-flag firing rates sit in the $0.09$--$0.27$
-range and handback rates in the $0.00$--$0.025$ range.  These are
-sample-level rates from a lower-bound heuristic in the current
-\texttt{empirical\_runner}; replacing them with per-sample invocation
-of the full \texttt{RegulatoryConformalGate} is a Slice 10.5
-follow-up and is expected to raise both rates by roughly an order of
-magnitude.  The low handback rate in combination with the uniformly
-\textsc{inconclusive} BUSN9860 verdict is the point: it is the
+\paragraph{Why the parsimony and handback rates are low.} Across
+both datasets, parsimony-flag firing rates sit in the
+$0.09$--$0.27$ range and handback rates in the $0.00$--$0.025$
+range. These are sample-level rates from a lower-bound heuristic
+in the empirical runner; replacing them with per-sample invocation
+of the full regulatory conformal gate is deferred to future work
+and is expected to raise both rates by roughly an order of
+magnitude. The low handback rate in combination with the uniformly
+\textsc{inconclusive} BUSN9860 verdict is instructive: it is the
 \emph{regime-level} verdict rather than the \emph{per-sample} flag
-that drives the shield in this reference configuration.  Future work
-(Slice 10.5) will dissect the two independently.
+that drives the shield in this reference configuration. Future
+work will dissect the two independently.
 
 \paragraph{Reproducibility artefacts.}
-The complete per-regime verdict records are written to
-\texttt{artifacts/slice10\_results\_busn9860.json} (SHA-256 digest
-prefix \texttt{31a04334cd4c}) and
-\texttt{artifacts/slice10\_results\_polish.json} (SHA-256 digest
-prefix \texttt{a39d60f5a9f5}), both seeded at $42$ with $1{,}000$
-bootstrap replicates.  Full 64-character digests are persisted in the
-JSON artefacts themselves; the prefixes shown here are sufficient for
-a reviewer cross-reference against the GitHub repository at commit
-SHA \texttt{506f3dc} or later.  Reviewers can reproduce both tables by
-running \texttt{scripts/run\_slice10\_empirical.py} from the Shiremoot
-Finance repository.
+The complete per-regime verdict records are persisted in the public
+reproducibility artefacts accompanying the implementation, with
+SHA-256 digest prefixes \texttt{31a04334cd4c} (Taiwanese) and
+\texttt{a39d60f5a9f5} (Polish). Both runs were seeded at $42$ with
+$1{,}000$ bootstrap replicates. The tables above are reproducible
+end-to-end from the repository's public reproducibility script,
+and the per-regime verdicts are independently validated by the
+integration test suite described in
+Section~\ref{sec:hypothesis-verification}.
 
 \subsection{Falsifiable Hypothesis Verification}
 \label{sec:hypothesis-verification}
 
-The central behavioural claim of this work---``the shield fires where
-it should''---is mechanistically implemented in the four-layer gate
-(Fig.~\ref{fig:four_layer_gate}) and formally verified against six
-falsifiable hypotheses (H1, H1', H3--H6) in the integration test suite
-\texttt{tests/integration/test\_hypotheses.py} at commit SHA
-\texttt{02c7d09} of the \texttt{shiremoot-finance} repository, with
-35 tests passing on both the BUSN9860 and Polish reference snapshots.
-Each hypothesis maps to an explicit statistical claim about per-regime
-bootstrap confidence intervals in
-\texttt{artifacts/slice10\_results\_\{busn9860,polish\}.json}; the
-full hypothesis-to-rule mapping is tabulated in
-Appendix~\ref{app:hypothesis-table}.
+The central behavioural claim of this work---``the shield fires
+where it should''---is mechanistically implemented in the four-layer
+gate (Fig.~\ref{fig:four_layer_gate}) and formally verified against
+six falsifiable hypotheses (H1, H1', H3--H6) in a public integration
+test suite,\footnote{The test suite comprises 35 assertions
+validating per-regime verdicts against both reference snapshots at
+a fixed commit anchor. The anchor, source, and the hypothesis
+evaluators themselves are available in the \texttt{tests/integration/}
+directory of the repository.} with all tests passing on both the
+BUSN9860 and Polish reference snapshots. Each hypothesis maps to an
+explicit statistical claim about per-regime bootstrap confidence
+intervals in the published artefacts; the full hypothesis-to-rule
+mapping is tabulated in Appendix~\ref{app:hypothesis-table}.
 
-Two hypotheses---H1 and H5---were refined during the verification work
-to match verdict semantics honestly. H1 is now a bootstrap-CI
-coherence test (\texttt{CHAMPION\_WINS} $\Rightarrow$ CI upper $< 0$;
-\texttt{CHALLENGER\_WINS} $\Rightarrow$ CI lower $> 0$;
-\texttt{INCONCLUSIVE} $\Rightarrow$ CI straddles zero) rather than a
-conflated operating-threshold check, because \texttt{CHAMPION\_WINS}
-is awarded by statistical dominance of the challenger's F1 shortfall,
-not by the champion clearing an absolute threshold. H5 is scoped to
-regimes with positive-fraction-holdout $\geq 0.04$ \emph{and}
-training-sample size $n_{\text{train}} \geq 2000$, below which the
-SMOTE+stacked ensemble has insufficient minority signal to defensibly
-recover; the BUSN9860 per-regime $n_{\text{train}} = 1363$ therefore
-reports \texttt{NOT\_APPLICABLE} rather than a mislabelled
-\texttt{FAIL}. Both refinements strengthen the central claim: the
+Two hypotheses---H1 and H5---were refined during the verification
+work to match verdict semantics honestly. H1 is now a bootstrap-CI
+coherence test (\textsc{champion\_wins} implies a CI upper bound
+strictly below zero; \textsc{challenger\_wins} implies a CI lower
+bound strictly above zero; \textsc{inconclusive} implies a CI that
+straddles zero), rather than a conflated operating-threshold
+check: a \textsc{champion\_wins} verdict is awarded by statistical
+dominance of the challenger's F1 shortfall, not by the champion
+clearing an absolute threshold. H5 is scoped to regimes with
+positive-fraction-holdout at least $0.04$ \emph{and} training-sample
+size at least $2{,}000$, below which the SMOTE-balanced stacked
+ensemble has insufficient minority signal to defensibly recover; the
+BUSN9860 per-regime training-sample size of $1{,}363$ therefore
+reports \textsc{not\_applicable} rather than a mislabelled
+\textsc{fail}. Both refinements strengthen the central claim: the
 shield does not assert statistical dominance it cannot defend, and
 the recovery claim is scoped to regimes where recovery is tractable.
 
-H2 (Pillar~A Q2, active sensing) is intentionally absent from the test
-suite: it is re-homed to the Shiremoot Forecasting repository per the
-6~December~2026 scoping decision, since active sensing is a
-sequential-decision concept rather than a binary-classification one.
+H2, an active-sensing hypothesis, is intentionally absent from the
+test suite; it is re-homed to a separate forecasting repository on
+the grounds that active sensing is a sequential-decision concept
+rather than a binary-classification one.
 
 % ===================================================================
 \section{Threats to Validity}
@@ -607,64 +622,67 @@ sequential-decision concept rather than a binary-classification one.
 
 \paragraph{Overlap with prior work on the same benchmark.}
 The Taiwanese BUSN9860 dataset was used in the first author's prior
-work~\cite{sehgal2024distress} which compared static classifiers on
-the full dataset and reported a macro-F1 of $0.966$ for a
-SMOTE-balanced stacked ensemble on the aggregated holdout.  The
+work~\cite{sehgal2024distress}, which compared static classifiers
+on the full dataset and reported a macro-F1 of $0.966$ for a
+SMOTE-balanced stacked ensemble on the aggregated holdout. The
 present work differs in four material ways: (i) we evaluate under
-\emph{regime-split drift}, which fragments the holdout into
-three temporal windows and exposes the per-regime failure mode
+\emph{regime-split drift}, which fragments the holdout into three
+temporal windows and exposes the per-regime failure mode
 Table~\ref{tab:results_busn} reports; (ii) the champion score is
-gated through the four-layer Shielded Q-MDP controller rather than
+gated through the four-layer shielded Q-MDP controller rather than
 reported raw; (iii) we report per-regime parsimony-flag firing
-rates and handback rates, which are novel to this work and do not
-appear in the earlier paper; and (iv) the champion-challenger
-verdict is derived from a $1000$-replicate bootstrap CI rather than
-a static leaderboard ranking.  The architecture, not the dataset, is
-the contribution.
+rates and handback rates, which are novel to the present work and
+do not appear in the earlier paper; and (iv) the
+champion-challenger verdict is derived from a $1{,}000$-replicate
+bootstrap CI rather than from a static leaderboard ranking. The
+architecture, not the dataset, is the contribution.
 
 \paragraph{Cross-jurisdictional replication.}
 The Polish Companies Bankruptcy dataset is a distinct source
 (different reporting standard, different jurisdiction, a 5-horizon
-panel rather than a single snapshot).  The fact that four of five
+panel rather than a single snapshot). The fact that four of five
 Polish horizons resolve to \textsc{champion\_wins} on independent
 data supports the claim that the per-regime verdict dispatch is not
-an artefact of a single dataset's quirks.  The \textsc{inconclusive}
-verdict on \texttt{year\_3} is consistent with the published
-difficulty of that horizon in the UCI documentation.
+an artefact of a single dataset's quirks. The
+\textsc{inconclusive} verdict on \texttt{year\_3} is consistent
+with the published difficulty of that horizon in the UCI
+documentation.
 
 \paragraph{Threshold sensitivity and the $0.5$ operating point.}
-Both tables are reported at the default binary decision threshold of
-$0.5$.  Lowering the threshold would increase champion F1 on
-BUSN9860 (by trading precision for minority-class recall) and could
-push several \textsc{inconclusive} verdicts to \textsc{champion\_wins}.
-This is deliberate.  Under SS1/23 Principle~3 conservatism-in-use,
-lowering the operating threshold on a production decision is itself
-a model change and must be justified by a named SMF holder with a
-non-empty audit note (operationalised in our implementation by
-\texttt{RegulatoryConformalGate.set\_theta}).  A threshold-sensitivity
-appendix is deferred to the journal-length extension (Slice 10.5),
-where we propose to sweep the threshold between $0.1$ and $0.5$ and
-report verdict dispatch as a function of the operating point.
+Both tables are reported at the default binary decision threshold
+of $0.5$. Lowering the threshold would increase champion F1 on
+BUSN9860 by trading precision for minority-class recall, and could
+push several \textsc{inconclusive} verdicts to
+\textsc{champion\_wins}. This is deliberate. Under SS1/23
+Principle~3 conservatism-in-use, lowering the operating threshold
+on a production decision is itself a model change and must be
+justified by a named SMF holder with a non-empty audit note (as
+operationalised by the threshold-setter method of the regulatory
+conformal gate). A threshold-sensitivity appendix is deferred to
+the journal-length extension of this work, where we propose to
+sweep the threshold between $0.1$ and $0.5$ and report verdict
+dispatch as a function of the operating point.
 
 \paragraph{Exchangeability and conformal coverage.}
 The conformal wrapper assumes exchangeability of calibration and
-deployment distributions.  Between regimes this is empirically
+deployment distributions. Between regimes this is empirically
 false: BUSN9860's positive rate drifts from $6.15\%$
 (\texttt{pre\_stress}) to $1.54\%$ (\texttt{post\_stress}), and
 Polish's rate grows from $3.84\%$ (\texttt{year\_1}) to $6.94\%$
-(\texttt{year\_5}).  The regime-level architecture is intended to
+(\texttt{year\_5}). The regime-level architecture is intended to
 expose this drift rather than hide it; a drift-adaptive conformal
-variant is on the Slice 10 drift-detector hook and is the natural
-next integration point.
+variant is the natural next integration point and is scheduled as
+future work.
 
 \paragraph{Challenger architecture.}
-The neural challenger is a deliberately small MLP ($3$ hidden
-layers, dropout, batch normalisation, Adam + BCE with early stopping)
-that does \emph{not} share the SMOTE preprocessing with the
-champion.  This asymmetric comparison is intentional: SS1/23
-Principle~3 requires that the challenger be independently defensible,
-which precludes feeding it the same preprocessed training set.  A
-SMOTE-balanced challenger variant is also deferred to Slice 10.5.
+The neural challenger is a deliberately small multilayer
+perceptron (three hidden layers, dropout, batch normalisation,
+Adam with binary cross-entropy and early stopping) that does
+\emph{not} share the SMOTE preprocessing with the champion. This
+asymmetric comparison is intentional: SS1/23 Principle~3 requires
+that the challenger be independently defensible, which precludes
+feeding it the same preprocessed training set. A SMOTE-balanced
+challenger variant is also deferred to future work.
 
 % ===================================================================
 \section{Discussion and Position}
@@ -677,25 +695,25 @@ reviews a handback and decides whether to override a threshold.
 The purpose of the invariant is not to remove human judgement but
 to force it to be exercised deliberately and to be recorded with
 tamper evidence. A firm that finds its handback rate uncomfortably
-high is in exactly the position SS1/23 Principle~3 wants it to be
-in: aware, in real time and with named accountability, that its
-model is being asked to decide what it cannot defend.
+high is in exactly the position SS1/23 Principle~3 intends: aware,
+in real time and with named accountability, that its model is
+being asked to decide what it cannot defend.
 
 The BUSN9860 result in Table~\ref{tab:results_busn} makes this
-concrete.  A static benchmark would have reported a macro-F1 near
+concrete. A static benchmark would have reported a macro-F1 near
 $0.97$ and declared the model production-ready; the regime-split
 protocol, run through the shielded controller, reports three
 \textsc{inconclusive} verdicts and refuses to sign off any
-automated commit.  Both numbers are true at the same time.  Which
-one gets shown to the regulator is a choice about what the model's
+automated commit. Both numbers are true at the same time. Which
+one is shown to the regulator is a choice about what the model's
 behaviour on the hard inputs says about the firm's operating
 posture.
 
 We expect the main practical obstacle to adoption to be the
-cultural one. A shielded controller that refuses to commit is, from
-the perspective of a product team, a shipping blocker. From the
-perspective of the PRA, it is the model doing exactly what SS1/23
-requires. Reconciling those perspectives is, in our view, a
+cultural one. A shielded controller that refuses to commit is,
+from the perspective of a product team, a shipping blocker. From
+the perspective of the PRA, it is the model doing exactly what
+SS1/23 requires. Reconciling those perspectives is, in our view, a
 first-class engineering problem --- which is the premise on which
 this work is built.
 
@@ -703,19 +721,19 @@ this work is built.
 \section{Hypothesis-to-Rule Mapping}
 \label{app:hypothesis-table}
 
-Table~\ref{tab:hypothesis-mapping} enumerates the six falsifiable hypotheses
-H1--H6 and their statistical falsification rules, as implemented in
-\texttt{shiremoot\_finance/hypotheses.py} at commit SHA \texttt{02c7d09}. Each
-rule maps to a \texttt{HypothesisVerdict}
-(\texttt{PASS} / \texttt{FAIL} / \texttt{NOT\_APPLICABLE}) carrying a
+Table~\ref{tab:hypothesis-mapping} enumerates the six falsifiable
+hypotheses H1--H6 and their statistical falsification rules, as
+implemented in the public integration test suite at the reference
+commit anchor. Each rule maps to a verdict (\textsc{pass},
+\textsc{fail}, or \textsc{not\_applicable}) carrying a
 reviewer-readable rationale and per-regime offending-case detail.
 
 \begin{table}[H]
 \centering
-\caption{Falsifiable hypotheses and their statistical falsification rules, as
-implemented in the integration test suite at commit SHA \texttt{02c7d09}.
-Pillar~A = Shielded Q-MDP control; Pillar~B = Regulatory RAG + drift exposure;
-Pillar~C = Neural challenger-champion.}
+\caption{Falsifiable hypotheses and their statistical falsification
+rules as implemented in the integration test suite. Pillar~A =
+shielded Q-MDP control; Pillar~B = regulatory conformal gating and
+drift exposure; Pillar~C = neural challenger-champion dynamics.}
 \label{tab:hypothesis-mapping}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -724,28 +742,30 @@ Pillar~C = Neural challenger-champion.}
 \textbf{Hyp.} & \textbf{Pillar} & \textbf{Falsification rule} \\
 \midrule
 H1 & A & Verdict dispatch is bootstrap-CI coherent:
-\texttt{CHAMPION\_WINS} $\Rightarrow$ CI upper $< 0$;
-\texttt{CHALLENGER\_WINS} $\Rightarrow$ CI lower $> 0$;
-\texttt{INCONCLUSIVE} $\Rightarrow$ CI straddles $0$. The shield does not
+\textsc{champion\_wins} implies CI upper $< 0$;
+\textsc{challenger\_wins} implies CI lower $> 0$;
+\textsc{inconclusive} implies CI straddles $0$. The shield does not
 assert a dominance it cannot statistically defend. \\
-H1' & A & \texttt{forced\_by\_parsimony} regimes cascade to
-\texttt{INCONCLUSIVE}; no COMMIT-class verdict ever carries a parsimony
-override (SM\&CR audit-chain integrity). \\
+H1' & A & Regimes flagged by the parsimony cascade resolve to
+\textsc{inconclusive}; no \textsc{commit}-class verdict carries a
+parsimony override. SM\&CR audit-chain integrity. \\
 H3 & B & For any adjacent regime pair with
 $|\Delta\text{pos.\,frac.}| > 1.5\,\text{pp}$, either
-$|\Delta\text{champion F1}| > 5\,\text{pp}$ \emph{or} the later regime
-resolves to \texttt{INCONCLUSIVE}. Drift exposure surfaces before
+$|\Delta\text{champion F1}| > 5\,\text{pp}$ or the later regime
+resolves to \textsc{inconclusive}. Drift exposure surfaces before
 material degradation. \\
-H4 & B & Every regime with both champion F1 \emph{and} challenger F1
-below $0.05$ resolves to \texttt{INCONCLUSIVE}. The parsimony cascade
-bites whenever neither model is defensible. \\
+H4 & B & Every regime in which both champion F1 and challenger F1
+fall below $0.05$ resolves to \textsc{inconclusive}. The parsimony
+cascade bites when neither model is defensible. \\
 H5 & C & At least one in-scope regime
-(pos.\,frac.\,$\geq 0.04$ \emph{and} $n_{\text{train}} \geq 2000$) has
-champion F1 $> 0.15$; otherwise \texttt{NOT\_APPLICABLE}. SMOTE+stacked
-recovers minority signal where the training regime permits. \\
+(pos.\,frac.\,$\geq 0.04$ and $n_{\mathrm{train}} \geq 2{,}000$)
+has champion F1 $> 0.15$; otherwise \textsc{not\_applicable}. The
+SMOTE-balanced stacked ensemble recovers minority signal where the
+training regime permits. \\
 H6 & C & No regime with pos.\,frac.\,$< 0.10$ resolves to
-\texttt{CHALLENGER\_WINS}. The unweighted MLP does not dominate the
-SMOTE-balanced champion under extreme imbalance. \\
+\textsc{challenger\_wins}. The unweighted multilayer perceptron
+does not dominate the SMOTE-balanced champion under extreme
+imbalance. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -755,12 +775,13 @@ SMOTE-balanced champion under extreme imbalance. \\
 % ===================================================================
 
 The author thanks Mr Khawar Naveed Bhatti (Kent Business School,
-University of Kent) for supervising the MSc dissertation (2023) from
-which the empirical anchor on the Taiwanese BUSN9860 dataset is drawn.
+University of Kent) for supervising the MSc dissertation (2023)
+from which the empirical anchor on the Taiwanese BUSN9860 dataset
+is drawn.
 
-The author also thanks the maintainers of MAPIE, imbalanced-learn, and
-PyTorch, whose work the reference implementation depends on. Any
-error of interpretation of SS1/23 or FS2/24 is the author's own.
+The author also thanks the maintainers of MAPIE, imbalanced-learn,
+and PyTorch, whose work the reference implementation depends on.
+Any error of interpretation of SS1/23 or FS2/24 is the author's own.
 
 \bibliographystyle{IEEEtran}
 \bibliography{shielded_qmdp_methods_paper}
