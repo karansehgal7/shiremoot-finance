@@ -7,7 +7,7 @@ hypotheses in the published paper against the committed reference snapshots
 (or local empirical artefacts if present).
 
 Usage:
-    # Default: read artifacts/slice10_results_*.json if present,
+    # Default: read artifacts/empirical_results_*.json if present,
     # fall back to committed reference fixtures
     python scripts/demo_shielded_qmdp.py
 
@@ -96,13 +96,13 @@ def load_result(
 
     Preference:
       1. If reference_only, read tests/integration/fixtures/reference_<ds>.json
-      2. Otherwise, try artifacts/slice10_results_<ds>.json
+      2. Otherwise, try artifacts/empirical_results_<ds>.json
       3. Fall back to the reference fixture
 
     Returns (result_dict, source_path_str_relative_to_repo_root).
     """
     ref_path = _FIXTURES_DIR / f"reference_{dataset}.json"
-    art_path = _ARTIFACTS_DIR / f"slice10_results_{dataset}.json"
+    art_path = _ARTIFACTS_DIR / f"empirical_results_{dataset}.json"
 
     if reference_only:
         if not ref_path.exists():
@@ -225,7 +225,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "Use committed reference fixtures only; ignore any local "
-            "artifacts/slice10_results_*.json files."
+            "artifacts/empirical_results_*.json files."
         ),
     )
     return p

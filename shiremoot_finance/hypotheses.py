@@ -40,12 +40,12 @@ The caller feeds each hypothesis a parsed `empirical_runner.EmpiricalRunResult`
 (or its equivalent as a `dict` from `json.load`) and receives a verdict.
 The `tests/integration/test_hypotheses.py` test suite asserts the full
 set over the shipped reference snapshots and (optionally) the local
-`artifacts/slice10_results_*.json` files.
+`artifacts/empirical_results_*.json` files.
 
 References:
     - Roadmap v2.2 §5 DAG (original Commit 9 = integration + H1-H6 tests)
     - memory /areas/clarum-build.md: Slice 10.5 W4 scope lock 8 Dec 2026
-    - BUSN9860 + Polish per-regime verdicts in artifacts/slice10_results_*.json
+    - BUSN9860 + Polish per-regime verdicts in artifacts/empirical_results_*.json
 """
 from __future__ import annotations
 

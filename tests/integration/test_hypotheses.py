@@ -10,7 +10,7 @@ The test suite asserts PASS or NOT_APPLICABLE; a FAIL verdict fails the
 test and surfaces the offending regimes via the pytest message.
 
 When the operator has a local empirical-runner artefact (gitignored
-artifacts/slice10_results_*.json), the suite additionally cross-checks
+artifacts/empirical_results_*.json), the suite additionally cross-checks
 the local run against the committed reference, covering any drift
 between reference and reproduction.
 
@@ -529,7 +529,7 @@ class TestLocalArtefactCrossCheck:
         local_busn9860: dict[str, Any] | None,
     ) -> None:
         if local_busn9860 is None:
-            pytest.skip("No local artifacts/slice10_results_busn9860.json")
+            pytest.skip("No local artifacts/empirical_results_busn9860.json")
         ref_outcomes = [v["outcome"] for v in reference_busn9860["regime_verdicts"]]
         loc_outcomes = [v["outcome"] for v in local_busn9860["regime_verdicts"]]
         assert ref_outcomes == loc_outcomes, (
@@ -543,7 +543,7 @@ class TestLocalArtefactCrossCheck:
         local_polish: dict[str, Any] | None,
     ) -> None:
         if local_polish is None:
-            pytest.skip("No local artifacts/slice10_results_polish.json")
+            pytest.skip("No local artifacts/empirical_results_polish.json")
         ref_outcomes = [v["outcome"] for v in reference_polish["regime_verdicts"]]
         loc_outcomes = [v["outcome"] for v in local_polish["regime_verdicts"]]
         assert ref_outcomes == loc_outcomes
