@@ -26,7 +26,7 @@ pipeline_tag: tabular-classification
 **Affiliation:** Kent Business School, University of Kent, Canterbury, Kent, United Kingdom
 **Contact:** K.Sehgal@kent.ac.uk
 **Code:** https://github.com/karansehgal7/shiremoot-finance
-**Methods paper:** `docs/papers/shielded_qmdp_methods_paper.tex` (in preparation for IEEE IJCNN 2027; arXiv v1 upload pending)
+**Methods paper:** `docs/papers/shielded_qmdp_methods_paper.tex` (in preparation for IEEE IJCNN 2027; arXiv v1 dispatched 9 December 2026 (submission submit/8499624); paper identifier pending moderation announcement)
 
 ---
 
@@ -134,7 +134,7 @@ Run digests from the published evaluation: `31a04334cd4c...` (BUSN9860) and `a39
   author = {Sehgal, Karan},
   title  = {A Shielded {Q}-{MDP} Controller with Verifiable Audit Invariants for Partially Observable Decision Systems under {PRA} {SS1}/23},
   year   = {2026},
-  note   = {Methods paper in preparation for IEEE IJCNN 2027; arXiv v1 upload pending},
+  note   = {Methods paper in preparation for IEEE IJCNN 2027; arXiv v1 dispatched 9 December 2026 (submission submit/8499624); paper identifier pending moderation announcement},
   url    = {https://github.com/karansehgal7/shiremoot-finance}
 }
 ```
