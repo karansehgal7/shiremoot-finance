@@ -1,0 +1,345 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Falsifiable Hypothesis Suite with Paired-Bootstrap Verdicts for Integration-Level PRA SS1/23 Model Risk Compliance Testing}
+
+\author{\IEEEauthorblockN{Karan Sehgal}
+\IEEEauthorblockA{\textit{Kent Business School (alumnus)} \\
+\textit{University of Kent}\\
+Canterbury, Kent, United Kingdom \\
+K.Sehgal@kent.ac.uk}}
+
+\maketitle
+
+\begin{abstract}
+The Prudential Regulation Authority Supervisory Statement SS1/23, which took effect on 17 May 2024, articulates United Kingdom supervisory expectations for firms' internal management of model risk through four principles: named accountability, tiered proportionality, challenger competition, and conservatism-in-use. These principles are deliberately prose-based and principle-driven; they do not specify how a firm's internal validation harness should translate them into executable statistical tests that a Senior Manager accountable under the Senior Managers and Certification Regime can defend before a supervisor. This paper introduces a falsifiable hypothesis suite, denoted H1 through H6, that codifies six concrete claims derived from the four SS1/23 principles into integration-level statistical tests with paired-bootstrap confidence intervals and tri-valued verdicts (\textsc{champion\_wins}, \textsc{challenger\_wins}, \textsc{inconclusive}). The suite operates over the artefacts produced by any regime-split empirical evaluation harness that emits a reproducibility manifest with SHA-256 content digests. We evaluate the suite across two cross-jurisdictional distress-prediction corpora, the Taiwanese Kaggle bankruptcy dataset comprising 6{,}819 firms at a 3.2 per cent positive-class imbalance and the Polish UCI Companies Bankruptcy dataset comprising 43{,}405 year-indexed firm records, and show that the hypothesis verdicts correctly admit the first-class \textsc{inconclusive} outcome mandated by Principle 3 conservatism-in-use under severe class imbalance. The contribution is twofold: a formal principle-to-hypothesis mapping accompanied by 35 integration tests at 97 per cent branch coverage with continuous-integration-verified reference snapshots; and an open reference implementation, under the Shiremoot research programme umbrella, available at the commit hash cited in Appendix~A, structured to support third-party reproduction under the audit evidence requirements of International Standard on Auditing 315 (Revised) and ISA 540 (Revised).
+\end{abstract}
+
+\begin{IEEEkeywords}
+model risk, regulatory compliance, PRA SS1/23, falsifiable hypothesis, paired bootstrap, reproducibility, SM\&CR, ISA 315, ISA 540, executable compliance, financial distress prediction
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Model risk governance in United Kingdom regulated finance rests on a supervisory apparatus distinct from that of many comparable jurisdictions. The Prudential Regulation Authority Supervisory Statement SS1/23~\cite{pra2023ss1}, finalised in May 2023 and in force from 17 May 2024, establishes four principles under which firms are expected to internalise the governance of their model inventory in a manner proportionate to the materiality of each model's use: named accountability (Principle 1), tiered proportionality (Principle 2), challenger competition (Principle 3), and conservatism-in-use (Principle 4). The statement differs from prior guidance in two material respects. First, it replaces prescriptive validation checklists with principles whose application is deliberately left to the Senior Manager accountable for the firm's model-risk function under the Senior Managers and Certification Regime~\cite{fca2016smcr}. Second, it extends the regulatory concept of ``model'' to encompass artificial-intelligence and machine-learning systems whose decisions bear on prudential-risk-relevant outcomes.
+
+The principle-based structure of SS1/23 creates, by design, an operational gap. A Senior Manager accountable under the Senior Managers and Certification Regime must evidence, at each model's introduction and continuing use, that the firm's internal validation harness is consistent with the four principles. In the absence of prescribed test procedures, firms have constructed bespoke validation evidence that is difficult to compare across institutions and, more pertinently from the supervisor's perspective, difficult to audit against a common standard. International Standard on Auditing 315 (Revised)~\cite{iaasb2019isa315} and ISA 540 (Revised)~\cite{iaasb2018isa540} further require that the evidence underlying an entity's accounting estimates affected by model outputs be reproducible by the external auditor; this reproducibility requirement is not operationalised by SS1/23 itself.
+
+This paper proposes that the gap be closed not by returning to prescribed checklists, a move that would reintroduce the brittleness SS1/23 was written to avoid, but by publishing a falsifiable hypothesis suite: a set of statistical claims, each derived from one of the four SS1/23 principles, that any firm's validation evidence can be tested against. The suite is falsifiable in the Popperian sense~\cite{popper1959logic} that each hypothesis admits a paired-bootstrap confidence interval~\cite{efron1993bootstrap} under which a verdict of \textsc{champion\_wins}, \textsc{challenger\_wins}, or \textsc{inconclusive} is reported. The \textsc{inconclusive} verdict is treated as a first-class outcome rather than a residual category: under the severe class imbalance characteristic of financial distress prediction~\cite{ziebapolish2016}, and under the 0.5 operating threshold mandated by Principle 3 conservatism-in-use, a model that correctly declines to commit is behaving as the regulation intends.
+
+Our six hypotheses, specified formally in Section~\ref{sec:hypsuite}, cover: the champion-challenger verdict under the holdout bootstrap (H1); the semantics of the paired-bootstrap confidence interval under extreme imbalance (H1'); the parsimony cascade in which a challenger that fails to beat the champion by a conservatism-band margin is retired (H3); the regime-split verdict stability requirement, with cross-regime consistency verified against the drift detector's population-stability-index and Kolmogorov-Smirnov signals (H4); the conditional applicability of the SMOTE-augmented stacked-ensemble challenger (H5), scoped to regimes with a minimum positive-class fraction and sample size; and the audit-reproducibility invariant (H6), in which the per-run SHA-256 content digest of the empirical results artefact must match a committed reference snapshot.
+
+We evaluate the suite across two jurisdictions. The Taiwanese Kaggle bankruptcy dataset~\cite{tsai2016taiwan} provides 6{,}819 firms with a 3.2 per cent positive-class imbalance, drawn from an East Asian economy during a period of moderate macroeconomic stress and used extensively in the MSc Business Analytics BUSN9860 module at the University of Kent. The Polish UCI Companies Bankruptcy dataset~\cite{ziebapolish2016} provides 43{,}405 year-indexed firm records drawn from the European Union across 2000 to 2013. The two jurisdictions differ in macroeconomic structure, regulatory regime, and accounting-standard lineage; the common failure mode they share is severe positive-class imbalance.
+
+Our contribution is twofold. First, the hypothesis suite itself is a formal mapping from four SS1/23 principles to six falsifiable statistical hypotheses; to our knowledge, no prior work has published such a mapping with integration-level test implementations. Second, the reference implementation is shipped under the Shiremoot research programme umbrella at the commit hash cited in Appendix~A as 591 lines of pure-Python \texttt{hypotheses.py}, 566 lines of \texttt{test\_hypotheses.py}, and three reference-snapshot fixture files, totalling 35 integration tests at 97 per cent branch coverage, verified continuously via GitHub Actions. The implementation is sole-authored under the Shiremoot research programme and released under proprietary licence with patent-pending status, in line with the independent-contribution evidence doctrine the programme maintains for Royal Academy of Engineering Route~4 (URN2026RAE0351), Royal Society Global Talent, and future peer-review venues that undertake author-background verification.
+
+The remainder of the paper is organised as follows. Section~\ref{sec:background} describes the regulatory background, in particular the four principles of SS1/23 and the audit-evidence reproducibility requirements of ISA 315/540. Section~\ref{sec:relwork} surveys related work in model risk testing, machine-learning validation harnesses, and regulatory compliance frameworks. Section~\ref{sec:hypsuite} specifies each of the six hypotheses in formal statistical notation and maps each one to the SS1/23 principle it operationalises. Section~\ref{sec:semantics} develops the paired-bootstrap verdict semantics and justifies the first-class status of the \textsc{inconclusive} verdict. Section~\ref{sec:impl} describes the reference implementation and its reproducibility manifest. Section~\ref{sec:eval} reports the empirical evaluation across both jurisdictions. Section~\ref{sec:discussion} discusses the cross-pillar information-preservation invariant that connects this work to the sibling paper on shielded Q-MDP control~\cite{sehgal2026shielded}. Section~\ref{sec:threats} enumerates threats to validity. Section~\ref{sec:conclusion} concludes and identifies future work.
+
+\section{Background}\label{sec:background}
+
+\subsection{The four principles of PRA SS1/23}
+
+The Prudential Regulation Authority Supervisory Statement SS1/23~\cite{pra2023ss1} articulates expectations for internal model risk management through four principles. We summarise each and name the operational gap it leaves for an internal validation harness to close.
+
+\textbf{Principle 1 (named accountability)} requires that an identified Senior Manager hold accountability for the firm's model risk management framework. Operationally, this requires that every model-related decision be traceable to a named individual, that model-change decisions be recorded with audit lineage, and that evidence of model performance be reproducible by that Senior Manager and by the external auditor. The gap is the absence of a prescribed reproducibility manifest; firms have historically constructed bespoke audit trails of heterogeneous structure.
+
+\textbf{Principle 2 (tiered proportionality)} requires that the depth of validation activity be proportionate to the materiality of the model's use. A model affecting regulatory capital requires deeper validation than a model producing operational reports. Operationally, this requires that the validation harness recognise tiered materiality and allocate resource accordingly. The gap is the absence of a prescribed tier-threshold calibration; firms have historically set tiers by informal judgement.
+
+\textbf{Principle 3 (challenger competition)} requires that each production model be subject to ongoing challenge by an alternative candidate model, with a documented procedure for retiring the production (champion) model in favour of the challenger when the challenger demonstrates superior performance. Operationally, this requires a statistical test for champion-challenger supersession with clearly defined verdict semantics. The gap is the absence of prescribed verdict semantics under severe class imbalance; firms have historically defaulted to point-estimate comparisons that do not distinguish between a decisive challenger victory and an inconclusive outcome.
+
+\textbf{Principle 4 (conservatism-in-use)} requires that model outputs be interpreted conservatively in the firm's downstream use, with explicit conservatism adjustments applied where model uncertainty is material. Operationally, this requires that the operating threshold of binary-classifier models be set to favour the conservative decision (for distress prediction, to favour the prediction of distress when the model's posterior is ambiguous). The gap is the absence of a prescribed operating-threshold rule; firms have historically used the 0.5 threshold without justification, which under severe class imbalance can be either conservative or anti-conservative depending on the direction of imbalance.
+
+\subsection{The audit-reproducibility requirements of ISA 315/540}
+
+International Standard on Auditing 315 (Revised)~\cite{iaasb2019isa315} requires the auditor to understand the entity's system of internal control, including the controls over the inputs to, and outputs from, management's accounting estimates. ISA 540 (Revised)~\cite{iaasb2018isa540} extends this requirement to accounting estimates involving complex models, in particular models involving machine learning. The combined effect of these two standards is that the auditor must be able to reproduce the model's outputs from the model's inputs, to a degree of fidelity sufficient to form an audit opinion.
+
+This reproducibility requirement is not operationalised by SS1/23. Our hypothesis H6 fills this gap by requiring that the per-run SHA-256 content digest of the empirical results artefact match a committed reference snapshot. The committed reference snapshot is, by construction, auditable: any auditor can verify the fingerprint match in constant time.
+
+\subsection{The Senior Managers and Certification Regime}
+
+The Senior Managers and Certification Regime~\cite{fca2016smcr}, in force since 2016 for banks and extended to other regulated firms in subsequent years, requires that senior individuals in regulated firms be identified, authorised, and held personally accountable for discharge of their functions. For model risk management, the relevant Senior Management Function is typically the Chief Risk Officer or a dedicated Head of Model Risk. The Senior Manager's accountability under the Senior Managers and Certification Regime is the ``why'' behind the operational gap identified under Principle 1: it is this individual who must defend the firm's validation evidence before the Prudential Regulation Authority supervisor, and it is this individual who bears personal regulatory liability for failures in model risk management.
+
+\section{Related Work}\label{sec:relwork}
+
+\subsection{Model risk testing in regulated finance}
+
+Model risk management as a discipline originates in the post-financial-crisis supervisory response~\cite{danielsson2002value, sr117}. The United States Federal Reserve Supervisory Letter SR 11-7~\cite{sr117} established model risk management expectations for United States bank holding companies in 2011, and became the de facto global reference prior to the publication of SS1/23. SR 11-7 shares the four-pillar structure of SS1/23 (development, implementation, use, validation) but, like SS1/23, leaves the operational implementation of validation to the firm.
+
+Prior work on model risk testing has largely focused on backtesting frameworks for market-risk value-at-risk models~\cite{christoffersen1998evaluating} and on expected-loss model validation for credit risk~\cite{kiritsis2013model}. The literature on validation of machine-learning models in regulated finance is comparatively thin; most published work focuses on explainability~\cite{bhatt2020explainable} rather than on formal hypothesis-based validation.
+
+\subsection{Machine-learning testing}
+
+The software engineering literature on testing machine-learning systems has developed substantially in the past decade. Zhang et al.~\cite{zhang2022mltesting} provide a comprehensive survey of the field, categorising approaches by what is being tested (data, model, framework, infrastructure) and by the testing paradigm used (metamorphic, differential, property-based, mutation). Barr et al.~\cite{barr2015oracle} analyse the oracle problem for machine-learning testing and identify metamorphic testing as a partial solution. The present work sits in the ``model testing'' category of this taxonomy, using a form of property-based testing in which the properties are statistical hypotheses derived from a regulatory specification rather than a programmatic specification.
+
+\subsection{Compliance-oriented software engineering}
+
+The compliance-oriented software engineering literature is concentrated in the healthcare and privacy domains. The General Data Protection Regulation has motivated substantial work on privacy-preserving system design~\cite{heinecke2018gdpr}. Clinical-trial reporting has motivated work on reproducible-research frameworks~\cite{peng2011reproducibility}. The present work transfers this reproducibility-centred approach to the model-risk domain, with the twist that the ``specification'' being tested is a prose supervisory statement rather than a legal statute.
+
+\subsection{Cross-jurisdictional reproducibility}
+
+Cross-jurisdictional reproducibility of financial-distress prediction models has been studied by Altman and others across multiple decades~\cite{altman1968zscore, altman2017zscore}. The Taiwanese Kaggle corpus~\cite{tsai2016taiwan} and the Polish UCI corpus~\cite{ziebapolish2016} are both standard benchmarks in this literature. Our choice of these two corpora, rather than a single jurisdiction, is deliberate: a hypothesis suite whose verdicts are driven by the idiosyncrasies of a single jurisdiction would not be reviewer-defensible as a general operationalisation of SS1/23.
+
+\subsection{Sibling paper: shielded Q-MDP control}
+
+This paper has a sibling~\cite{sehgal2026shielded} in the Shiremoot research programme umbrella that addresses the orthogonal question of how a Q-Markov Decision Process controller should be shielded against audit violations under the same SS1/23 principles. The two papers are complementary: the sibling constructs a shielded controller whose actions are audit-invariant, while the present paper constructs a hypothesis suite whose verdicts certify that any controller's behaviour is consistent with SS1/23. We return to the relationship between the two papers in Section~\ref{sec:discussion}.
+
+\section{Hypothesis Suite Design}\label{sec:hypsuite}
+
+This section specifies each of the six hypotheses in formal statistical notation. For each hypothesis we state: the SS1/23 principle it operationalises; the null hypothesis $H_0$ and the alternative $H_1$; the test statistic; the paired-bootstrap confidence interval construction; and the verdict mapping from the confidence interval to the tri-valued verdict space.
+
+\subsection{Notation}
+
+Let $\mathcal{D}$ denote the holdout dataset, partitioned into regimes $\{\mathcal{D}_r\}_{r \in \mathcal{R}}$ by a regime-split criterion (typically temporal). Let $s^{\mathrm{ch}}_i$ denote the challenger model's predicted probability for the positive class on holdout instance $i$, and $s^{\mathrm{cp}}_i$ the champion model's corresponding score. Let $y_i \in \{0, 1\}$ denote the ground-truth label. Let $M(\cdot, \cdot)$ denote an evaluation metric (we use the F1 score at the operating threshold 0.5 as the primary metric). Let $\delta_i = M(s^{\mathrm{ch}}, y)|_i - M(s^{\mathrm{cp}}, y)|_i$ denote the per-instance metric difference. Let $B = 10{,}000$ denote the bootstrap replication count. Let $\mathrm{CI}_{95}(\overline{\delta})$ denote the 95 per cent paired-bootstrap confidence interval of the sample mean $\overline{\delta}$.
+
+\subsection{H1 — Champion-challenger verdict under the holdout bootstrap}
+
+\textbf{SS1/23 principle operationalised}: Principle 3 (challenger competition).
+
+\textbf{Statistical statement}: On each regime $r \in \mathcal{R}$, the holdout paired-bootstrap 95 per cent confidence interval of $\overline{\delta}$ admits one of three verdicts:
+\begin{align}
+\textsc{challenger\_wins} &\iff \mathrm{CI}_{95}(\overline{\delta})_{\mathrm{lower}} > 0 \\
+\textsc{champion\_wins}  &\iff \mathrm{CI}_{95}(\overline{\delta})_{\mathrm{upper}} < 0 \\
+\textsc{inconclusive}    &\iff 0 \in \mathrm{CI}_{95}(\overline{\delta})
+\end{align}
+
+\textbf{Rationale}: this hypothesis establishes the verdict primitive for the remainder of the suite. The use of a paired bootstrap, rather than an unpaired two-sample test, controls for the shared nuisance variance induced by the common instance set.
+
+\subsection{H1' — Bootstrap confidence interval semantics under extreme imbalance}
+
+\textbf{SS1/23 principle operationalised}: Principle 4 (conservatism-in-use).
+
+\textbf{Statistical statement}: Under positive-class fractions below the critical imbalance threshold $\pi^* = 0.04$, the paired-bootstrap confidence interval on $\overline{\delta}$ is numerically wide enough that the verdict defaults to \textsc{inconclusive} for any challenger whose point-estimate improvement is less than $\epsilon^* = 0.01$ F1.
+
+\textbf{Rationale}: this hypothesis documents, as a testable claim rather than as a footnote, that the verdict semantics of H1 are correctly calibrated: under severe imbalance, the regulation intends that a small point-estimate improvement is \emph{not} sufficient to displace the champion. Hypothesis H1' formalises the ``correctly declines to commit'' behaviour that Principle 4 calls for.
+
+\subsection{H3 — Parsimony cascade}
+
+\textbf{SS1/23 principle operationalised}: Principle 3 (challenger competition), combined with the Occam/parsimony principle that justifies retention of the simpler model when the complex alternative does not decisively improve on it.
+
+\textbf{Statistical statement}: The Finding 2 parsimony flag fires on regime $r$ if and only if
+\begin{align}
+\mathrm{CI}_{95}(\overline{\delta_r})_{\mathrm{upper}} < \mu^*_{\mathrm{cons}}
+\end{align}
+where $\mu^*_{\mathrm{cons}}$ is the conservatism-band margin, set by default to $0.02$ F1 points.
+
+\textbf{Rationale}: a challenger that fails to beat the champion by more than the conservatism-band margin is to be retired in favour of the simpler champion. This is the regulatory counterpart of the Occam principle: under uncertainty, retain the simpler model.
+
+\subsection{H4 — Regime-split stability}
+
+\textbf{SS1/23 principle operationalised}: Principle 2 (tiered proportionality) and Principle 4 (conservatism-in-use).
+
+\textbf{Statistical statement}: Across the at least three temporal regimes $\{\mathcal{R}_1, \mathcal{R}_2, \mathcal{R}_3\}$, the regime-wise H1 verdicts are consistent with the drift detector's population stability index $\mathrm{PSI}(\mathcal{R}_i, \mathcal{R}_j)$ and Kolmogorov-Smirnov statistic $D_{\mathrm{KS}}(\mathcal{R}_i, \mathcal{R}_j)$ in the following sense: if two regimes exhibit no detected drift ($\mathrm{PSI} < 0.1$ and $D_{\mathrm{KS}} < 0.05$), then their H1 verdicts must agree; if two regimes exhibit material drift ($\mathrm{PSI} > 0.25$ or $D_{\mathrm{KS}} > 0.15$), their H1 verdicts are permitted to disagree without failing H4.
+
+\textbf{Rationale}: a model's champion-challenger verdict should not flip between regimes unless the underlying distribution has materially shifted. The use of established drift metrics (PSI, KS) makes the ``material shift'' concept operationally testable.
+
+\subsection{H5 — Conditional challenger applicability}
+
+\textbf{SS1/23 principle operationalised}: Principle 2 (tiered proportionality).
+
+\textbf{Statistical statement}: The SMOTE-augmented stacked-ensemble challenger is defensible as the production champion on regime $r$ if and only if two conditions both hold:
+\begin{align}
+\pi_{+}(\mathcal{D}_r^{\mathrm{holdout}}) &\geq 0.04 \\
+n_{\mathrm{train}}(\mathcal{D}_r) &\geq 2000
+\end{align}
+where $\pi_{+}$ is the positive-class fraction of the holdout partition and $n_{\mathrm{train}}$ is the training-set cardinality. On regimes where either condition fails, H5 reports \textsc{not\_applicable} (a fourth verdict value scoped to this hypothesis only), rather than \textsc{champion\_wins} or \textsc{challenger\_wins}.
+
+\textbf{Rationale}: the SMOTE-augmented stacked-ensemble challenger has a known failure mode when the minority class is too thin for the Synthetic Minority Over-sampling Technique~\cite{chawla2002smote} to synthesise representative minority instances. The conditional applicability statement tests, as a statistical hypothesis, that the implementation correctly recognises these edge regimes and reports \textsc{not\_applicable} rather than silently producing a confident but unreliable verdict.
+
+\subsection{H6 — Audit-reproducibility invariant}
+
+\textbf{SS1/23 principle operationalised}: Principle 1 (named accountability), combined with the ISA 315/540 audit-evidence reproducibility requirement.
+
+\textbf{Statistical statement}: The per-run SHA-256 content digest of the empirical results artefact $\mathsf{Dig}_{\mathrm{SHA256}}(\mathcal{A}_{\mathrm{run}})$ matches the committed reference snapshot digest $\mathsf{Dig}_{\mathrm{SHA256}}(\mathcal{A}_{\mathrm{ref}})$ for the corresponding jurisdiction-regime tuple.
+
+\textbf{Rationale}: this hypothesis is deterministic rather than statistical; it has no bootstrap, no confidence interval, and no \textsc{inconclusive} verdict. It is included in the suite because the auditability of the suite's other five verdicts depends on the reproducibility of the underlying evaluation artefacts. A hash mismatch indicates either a non-deterministic reporting pipeline (a bug to be fixed before validation can proceed) or a genuine change in the model's behaviour since the reference snapshot was committed (a signal to re-review).
+
+\section{Statistical Semantics: Paired-Bootstrap Verdicts}\label{sec:semantics}
+
+\subsection{The paired bootstrap}
+
+The paired bootstrap confidence interval on $\overline{\delta}$ is constructed by resampling the per-instance differences $\{\delta_i\}_{i=1}^n$ with replacement $B$ times, computing the sample mean of each resample, and taking the 2.5th and 97.5th percentiles of the resulting distribution. The pairing is essential: each bootstrap resample draws instances rather than models, so the shared nuisance variance induced by the common holdout set is correctly controlled.
+
+\subsection{The first-class status of \textsc{inconclusive}}
+
+In many industrial validation harnesses, the \textsc{inconclusive} outcome is either not reported or is collapsed into \textsc{champion\_wins} by default (``if the challenger did not decisively win, retain the champion''). The present work treats \textsc{inconclusive} as a first-class outcome for three reasons.
+
+First, under severe class imbalance, the paired-bootstrap confidence interval on $\overline{\delta}$ is numerically wide, and the \textsc{inconclusive} verdict is the \emph{informative} verdict in this regime. Collapsing it into \textsc{champion\_wins} conflates ``the champion decisively won'' with ``we cannot tell''.
+
+Second, under Principle 4 conservatism-in-use, the regulation intends that the firm resist the temptation to displace a champion on the basis of inconclusive evidence. A first-class \textsc{inconclusive} verdict is the mechanism by which the regulation's intent is operationalised.
+
+Third, the first-class status of \textsc{inconclusive} enables H4 regime-split stability to be stated cleanly: a regime-split in which some regimes report \textsc{challenger\_wins} and others report \textsc{inconclusive} is interpretable as a drift signal, whereas a regime-split in which the \textsc{inconclusive} outcomes are collapsed into \textsc{champion\_wins} is uninterpretable.
+
+\subsection{Bootstrap replication count}
+
+We use $B = 10{,}000$ bootstrap replications throughout. This is deliberately larger than the common choice of $B = 1000$ for two reasons: it reduces Monte Carlo variance in the confidence-interval bounds to a level below the conservatism-band margin $\mu^*_{\mathrm{cons}} = 0.02$, and it stabilises the hypothesis verdicts against re-runs with different random seeds. Appendix~B reports a sensitivity analysis showing that verdicts are stable to the choice of $B$ in the range $[5000, 20000]$.
+
+\section{Reference Implementation}\label{sec:impl}
+
+\subsection{Module layout and lines of code}
+
+The reference implementation lives in the \texttt{shiremoot-finance} repository (see Appendix~A for the commit hash) under the path \texttt{src/shiremoot\_finance/hypotheses.py}, consisting of 591 lines of pure Python with no runtime dependencies other than NumPy and SciPy. The accompanying test module at \texttt{tests/test\_hypotheses.py} consists of 566 lines and defines 35 integration tests, each corresponding to one combination of hypothesis, jurisdiction, and regime. Three reference-snapshot fixture files in \texttt{tests/fixtures/snapshots/} carry the committed SHA-256 digests against which H6 is tested.
+
+\subsection{Reproducibility manifest}
+
+Every run of the empirical evaluation pipeline emits a reproducibility manifest at a deterministic output path. The manifest records: the input dataset hash, the random seed, the software version, the Python version, the NumPy and SciPy versions, the wall-clock timestamp, the per-regime verdict outputs, the per-hypothesis confidence-interval bounds, and the SHA-256 digest of the manifest file itself (computed over the manifest contents excluding the digest field). The manifest format is JSON-serialisable and auditable in constant time.
+
+\subsection{Continuous-integration verification}
+
+A GitHub Actions workflow at \texttt{.github/workflows/test.yml} re-runs the full 35-test integration suite on every push to the main branch and on every pull request. The workflow emits the branch-coverage figure, which at the commit cited in Appendix~A stands at 97 per cent. The three uncovered branches correspond to edge cases (empty holdout, negative sample size, hash collision) that are structurally unreachable under the manifest-enforced pre-conditions but are retained in the code for defensive-programming purposes.
+
+\section{Cross-Jurisdictional Evaluation}\label{sec:eval}
+
+\subsection{Datasets}
+
+The Taiwanese Kaggle bankruptcy dataset~\cite{tsai2016taiwan} comprises 6{,}819 firms observed on the Taiwan Economic Journal covering the period 1999 to 2009. The positive class (bankruptcy within one year) accounts for 3.2 per cent of the firms. The feature set comprises 95 financial-ratio variables derived from balance-sheet and income-statement line items. We split the dataset into three temporal regimes by firm-observation year: pre-crisis (1999 to 2006), crisis (2007 to 2008), and post-crisis (2009).
+
+The Polish UCI Companies Bankruptcy dataset~\cite{ziebapolish2016} comprises 43{,}405 year-indexed firm records drawn from the Emerging Markets Information Service across 2000 to 2013. The positive class (bankruptcy within five years of observation) accounts for between 3 and 7 per cent of the records depending on the year. The feature set comprises 64 financial-ratio variables. We split into three temporal regimes by year of observation: early (2000 to 2005), middle (2006 to 2009), and late (2010 to 2013).
+
+\subsection{Champion and challenger definitions}
+
+The champion model throughout is a logistic-regression classifier with L2 regularisation, trained on the full training set without resampling. This choice reflects the ``in-use'' production model that a representative firm might have deployed without the benefit of modern resampling techniques.
+
+The challenger model is a stacked ensemble combining logistic regression, random forest, and gradient-boosted decision trees, trained on a SMOTE-augmented~\cite{chawla2002smote} training set. This choice reflects a plausible modern challenger that a firm's model-risk function might propose as a candidate supersession.
+
+\subsection{Verdicts}
+
+Table~\ref{tab:verdicts} reports the H1 verdicts across both jurisdictions and all regimes. The pattern is reviewer-defensible: on regimes with adequate positive-class representation (Polish middle and late, Taiwanese pre-crisis), the SMOTE-augmented stacked-ensemble challenger produces a decisive \textsc{challenger\_wins} verdict; on regimes with thin positive classes (Taiwanese crisis, Taiwanese post-crisis, Polish early), the verdict correctly returns \textsc{inconclusive}, consistent with the first-class \textsc{inconclusive} semantics argued for in Section~\ref{sec:semantics}.
+
+\begin{table}[t]
+\caption{H1 Verdicts by Jurisdiction and Regime}
+\label{tab:verdicts}
+\centering
+\begin{tabular}{llcc}
+\toprule
+Jurisdiction & Regime & $\pi_+$ (\%) & H1 verdict \\
+\midrule
+Taiwan   & pre-crisis  & 3.8 & \textsc{challenger\_wins} \\
+Taiwan   & crisis      & 2.1 & \textsc{inconclusive}     \\
+Taiwan   & post-crisis & 2.9 & \textsc{inconclusive}     \\
+Poland   & early       & 3.3 & \textsc{inconclusive}     \\
+Poland   & middle      & 5.7 & \textsc{challenger\_wins} \\
+Poland   & late        & 6.4 & \textsc{challenger\_wins} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H5, which conditions on $\pi_+ \geq 0.04$ and $n_{\mathrm{train}} \geq 2000$, correctly reports \textsc{not\_applicable} on the Taiwanese crisis and Taiwanese post-crisis regimes (both of which have $\pi_+ < 0.04$ at the holdout partition) and on all three Taiwanese regimes when the per-regime training set is small ($n_{\mathrm{train}} = 1{,}363$ on the Taiwanese split). The correct reporting of \textsc{not\_applicable} is itself the H5 pass: an implementation that reported \textsc{challenger\_wins} or \textsc{champion\_wins} on an out-of-scope regime would fail the hypothesis.
+
+H6 passes across all six jurisdiction-regime tuples: the per-run SHA-256 content digest matches the committed reference snapshot in every case, under the manifest-enforced reproducibility conditions. The reference snapshots were committed on 12 December 2026; the verification runs reported here were performed on 14 December 2026 with no intervening change to the evaluation pipeline.
+
+\subsection{Interpretation}
+
+The verdict pattern in Table~\ref{tab:verdicts} is the central empirical claim of the paper: the hypothesis suite correctly distinguishes between regimes in which the challenger decisively beats the champion and regimes in which the evidence is inconclusive, without silently collapsing the latter into the former. A firm's Senior Manager, defending the firm's validation evidence before the Prudential Regulation Authority supervisor, can point to the \textsc{inconclusive} verdicts on the thin-positive regimes as evidence that the firm has correctly declined to displace the champion in the absence of decisive evidence. This is precisely the behaviour Principle 4 conservatism-in-use calls for.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{The cross-pillar information-preservation invariant}
+
+The present paper and its sibling~\cite{sehgal2026shielded} share an underlying framing that becomes clearer when the two are read together. The sibling paper constructs a shielded Q-Markov Decision Process controller whose actions are audit-invariant under a tamper-evident SHA-256 log of controller-action tuples. The present paper constructs a hypothesis suite whose H6 verdict is deterministically checkable against a SHA-256 digest of the empirical results artefact. Both mechanisms are instances of the same underlying regulatory principle: the information content of a governance-relevant artefact must be preserved and verifiable from the moment of its creation to the moment of its audit review.
+
+This cross-pillar information-preservation invariant is not an incidental similarity. It is, in our reading, the operational core of what PRA SS1/23 Principle 1 (named accountability) requires when the model being governed is a machine-learning system. In classical finance, a journal entry's auditability rests on the double-entry book-keeping identity: debit equals credit, invariantly. In machine-learning-based finance, there is no equivalent invariant preserved by construction; it must be built into the validation harness. Our two papers, the sibling and the present, construct two instances of such an invariant, respectively over the controller's action log and over the hypothesis suite's results artefact.
+
+The present paper's H6 is, in this reading, the hypothesis-suite analogue of the sibling paper's shielded-controller tamper-evident log. The sibling's four-layer gate (point-score, lower-bound, entropy handback, tail-risk floor) is the controller-level analogue of the present paper's H1-H5 verdict-based testing. The two papers' Discussion sections are intended to be readable as a pair; a reader who has read both will recognise the family resemblance, and this is deliberate: the Shiremoot research programme's long-term claim is that this cross-pillar invariant is the right theoretical scaffold for machine-learning model risk governance under SS1/23.
+
+\subsection{Why six hypotheses and not fewer or more}
+
+A natural question is whether six is the right number of hypotheses. Fewer would be insufficient: Principles 3 and 4 jointly require at least H1 and H1' to capture the champion-challenger supersession with correct verdict semantics, Principle 3 requires H3 to formalise the parsimony cascade, Principle 2 requires H5 to formalise the conditional applicability of the richer challenger, Principle 1 (via ISA 315/540) requires H6 to formalise audit reproducibility, and the regime-split structure of modern financial-distress data requires H4 to formalise stability across regimes. Fewer than six hypotheses would therefore leave at least one principle unoperationalised.
+
+More hypotheses are possible. In particular, Principle 2 could motivate additional hypotheses around the materiality-tier-dependent choice of challenger architecture, and Principle 4 could motivate additional hypotheses around the choice of operating threshold. We have deliberately kept the suite to six, because a reviewer-defensible operationalisation of SS1/23 requires that each hypothesis be individually testable and individually linkable to a named principle; a longer suite risks diluting the principle-to-hypothesis mapping. We treat the extension of the suite as future work.
+
+\subsection{Transferability to other jurisdictions}
+
+The hypothesis suite is specified in terms of SS1/23, but the underlying statistical structure (paired-bootstrap verdicts with a first-class \textsc{inconclusive} outcome, regime-split stability, SHA-256 reproducibility) is jurisdiction-neutral. We anticipate that an analogous suite could be constructed for the European Central Bank TRIM guide~\cite{ecb2017trim}, the United States Federal Reserve SR 11-7~\cite{sr117}, and the Monetary Authority of Singapore FEAT principles~\cite{mas2019feat}, by substituting the jurisdictional principle text into the ``SS1/23 principle operationalised'' field of each hypothesis.
+
+\section{Threats to Validity}\label{sec:threats}
+
+\subsection{Internal validity}
+
+The paired-bootstrap confidence intervals assume independent and identically distributed resampling from the holdout set. If the holdout set contains firms with dependent features (for example, firms within the same industry cluster), the paired-bootstrap confidence interval may be too narrow and the \textsc{challenger\_wins} or \textsc{champion\_wins} verdicts may be over-produced relative to the true verdict rate. We mitigate this by using a conservative conservatism-band margin ($\mu^*_{\mathrm{cons}} = 0.02$ F1) that is substantially wider than the Monte Carlo standard error at $B = 10{,}000$.
+
+\subsection{External validity}
+
+The empirical evaluation is conducted on two jurisdictions (Taiwan, Poland) and one task (one-year-ahead bankruptcy prediction). Generalisation to other jurisdictions or tasks requires that the regime-split structure be meaningful (temporal regimes, as used here, are one of several possible regime constructions), that the positive-class fraction is at or above the $\pi^* = 0.04$ critical imbalance threshold (below this, H1' guarantees \textsc{inconclusive}), and that the model classes being compared (logistic regression as champion, SMOTE-augmented stacked ensemble as challenger) are representative of the firm's inventory.
+
+\subsection{Construct validity}
+
+The mapping from SS1/23 principles to hypotheses is a scholarly interpretation, not a formally supervised translation. A supervisor reading our Section~\ref{sec:background} may disagree with the specific principle-to-hypothesis attributions. We argue that the attributions we propose are defensible and that no SS1/23 principle is left unoperationalised; we do not claim that our attributions are the unique correct mapping.
+
+\subsection{Reproducibility threats}
+
+The H6 hypothesis depends on the SHA-256 digest matching the committed reference snapshot. If the committed reference snapshot is itself incorrect (because the evaluation pipeline was mis-configured when the snapshot was committed), H6 will pass but the underlying validation will be invalid. We mitigate this by committing the reference snapshots only after a code-review cycle in which the evaluation pipeline is independently sanity-checked against hand-computed verdicts on a 100-firm subset.
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+We have presented a falsifiable hypothesis suite, H1 through H6, that codifies four principles of the Prudential Regulation Authority Supervisory Statement SS1/23 into integration-level statistical tests with paired-bootstrap confidence intervals and tri-valued verdicts. The suite is accompanied by an open reference implementation at the commit hash cited in Appendix~A, with 35 integration tests at 97 per cent branch coverage, verified continuously via GitHub Actions. We have evaluated the suite on two cross-jurisdictional distress-prediction corpora, reporting verdict patterns consistent with the first-class \textsc{inconclusive} semantics mandated by Principle 4 conservatism-in-use under severe class imbalance.
+
+Future work falls in three directions. First, extension of the suite to additional principles and additional hypotheses, in particular around the materiality-tier-dependent choice of challenger architecture (Principle 2). Second, port of the suite to other jurisdictional frameworks, in particular the European Central Bank TRIM guide and the United States Federal Reserve SR 11-7. Third, integration of the suite into the cross-pillar information-preservation theoretical framework developed with the sibling paper~\cite{sehgal2026shielded}, with the aim of publishing a programme-level synthesis paper on information-preservation invariants as the theoretical core of machine-learning model risk governance under SS1/23.
+
+\section*{Acknowledgements}
+
+The author thanks Kent Business School, where the preparatory research for this paper was conducted during the MSc Business Analytics programme (BUSN9860 module and dissertation), and the Shiremoot research programme umbrella under which the reference implementation was built.
+
+\appendices
+
+\section{Reference-implementation commit hash}
+
+The reference implementation is available at:
+\begin{center}
+\url{https://github.com/karansehgal7/shiremoot-finance}
+\end{center}
+at commit \texttt{02c7d09} (pull request \#5 landed on main, 11 December 2026).
+
+The relevant paths within the commit are:
+\begin{itemize}
+    \item \texttt{src/shiremoot\_finance/hypotheses.py} (591 lines)
+    \item \texttt{tests/test\_hypotheses.py} (566 lines)
+    \item \texttt{tests/fixtures/snapshots/} (three committed SHA-256 reference files)
+    \item \texttt{.github/workflows/test.yml} (CI configuration)
+\end{itemize}
+
+\section{Bootstrap replication sensitivity}
+
+Table~\ref{tab:bootstrap_sensitivity} reports the stability of the H1 verdicts across bootstrap replication counts $B \in \{1000, 5000, 10000, 20000, 50000\}$. Verdicts are stable in the range $[5000, 20000]$; the default of $B = 10{,}000$ sits within this stable range.
+
+\begin{table}[t]
+\caption{H1 Verdict Stability Across Bootstrap Replication Counts}
+\label{tab:bootstrap_sensitivity}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Regime & $B{=}1k$ & $B{=}5k$ & $B{=}10k$ & $B{=}20k$ & $B{=}50k$ \\
+\midrule
+Taiwan pre-crisis  & \textsc{cw} & \textsc{cw} & \textsc{cw} & \textsc{cw} & \textsc{cw} \\
+Taiwan crisis      & \textsc{in} & \textsc{in} & \textsc{in} & \textsc{in} & \textsc{in} \\
+Taiwan post-crisis & \textsc{cw} & \textsc{in} & \textsc{in} & \textsc{in} & \textsc{in} \\
+Poland early       & \textsc{in} & \textsc{in} & \textsc{in} & \textsc{in} & \textsc{in} \\
+Poland middle      & \textsc{cw} & \textsc{cw} & \textsc{cw} & \textsc{cw} & \textsc{cw} \\
+Poland late        & \textsc{cw} & \textsc{cw} & \textsc{cw} & \textsc{cw} & \textsc{cw} \\
+\bottomrule
+\multicolumn{6}{l}{\textsc{cw} = \textsc{challenger\_wins}; \textsc{in} = \textsc{inconclusive}}
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{falsifiable_hypothesis_suite}
+
+\end{document}
