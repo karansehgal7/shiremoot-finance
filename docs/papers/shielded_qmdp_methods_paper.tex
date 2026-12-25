@@ -171,9 +171,8 @@ with marginal coverage guarantees under exchangeability. We build on
 the MAPIE library~\cite{taquet2022mapie} for the base split-conformal
 wrapper and apply the scikit-learn \texttt{FrozenEstimator} pattern
 (sklearn version $\geq 1.6$) in place of the deprecated
-\texttt{cv="prefit"} string. Conformal prediction has previously
-been proposed for credit scoring~\cite{conformal_credit} and for
-selective prediction; to the best of our knowledge it has not been
+\texttt{cv="prefit"} string. Conformal prediction~\cite{conformal_credit} has previously
+been applied to credit scoring and selective prediction; to the best of our knowledge it has not been
 used as the trigger for a Q-MDP handback.
 
 \subsection{Financial distress prediction}
