@@ -1,5 +1,5 @@
-\documentclass[journal]{IEEEtran}
-% \IEEEoverridecommandlockouts  % conference-only directive; disabled for IEEEtran journal mode (IEEE TAI short paper)
+\documentclass[journal]{IEEEtai}
+
 \usepackage[noadjust]{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
@@ -7,7 +7,7 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{url}
-\usepackage{hyperref}
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
 \usepackage{booktabs}
 \usepackage{float}
 \usepackage{listings}
@@ -24,21 +24,29 @@
   showstringspaces=false
 }
 
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
 \begin{document}
 
 \title{A Shielded Q-MDP Controller with Verifiable Audit Invariants \\
 for Partially Observable Decision Systems \\
 under PRA SS1/23}
 
-\author{\IEEEauthorblockN{Karan Sehgal}
-\IEEEauthorblockA{\textit{Kent Business School} \\
-\textit{University of Kent}\\
-Canterbury, Kent, United Kingdom \\
-K.Sehgal@kent.ac.uk}
-}
+\author{Karan Sehgal%
+\thanks{Manuscript submitted December 2026. This work was conducted independently without external funding.}%
+\thanks{K. Sehgal is with Kent Business School, University of Kent, Canterbury, Kent CT2 7PE, United Kingdom (e-mail: K.Sehgal@kent.ac.uk).}%
+\thanks{This paragraph will include the Associate Editor who handled your paper.}}
+
+\markboth{IEEE Transactions on Artificial Intelligence, Vol.~XX, No.~X, Month~2027}%
+{Sehgal: A Shielded Q-MDP Controller with Verifiable Audit Invariants under PRA SS1/23}
 
 \maketitle
-\IEEEpeerreviewmaketitle
+
+\begin{IEEEImpStatement}
+Current agentic machine-learning systems satisfy prudential model-risk requirements through governance documentation written after decisions are committed. This paper demonstrates that the four principles of the Bank of England's Supervisory Statement SS1/23 --- named accountability under the Senior Managers Regime, tiered proportionality, conservatism in use, and continuous monitoring --- are implementable as checked runtime invariants, with a four-layer uncertainty gate and a tamper-evident SHA-256 audit architecture enforcing them at commit time. Cross-jurisdictional empirical evaluation on Taiwanese and Polish bankruptcy benchmarks shows the controller refuses to commit under severe class imbalance and commits when signal is statistically defensible, evidencing dataset-general behaviour rather than benchmark-fitted artefact. The open-source reference implementation, with thirty-five integration assertions anchored at a fixed commit, gives regulators, model-risk teams, and reviewers a concrete architectural claim to inspect, audit, and replicate --- moving AI compliance from paperwork into verifiable code.
+\end{IEEEImpStatement}
+
 \begin{abstract}
 Agentic machine-learning systems deployed in regulated UK banking must
 satisfy the Prudential Regulation Authority's Supervisory Statement
@@ -83,7 +91,7 @@ prediction
 \section{Introduction}
 % ===================================================================
 
-The Bank of England's Prudential Regulation Authority (PRA)
+\IEEEPARstart{T}{he} Bank of England's Prudential Regulation Authority (PRA)
 Supervisory Statement SS1/23, effective 17 May 2024, codifies four
 principles that any machine-learning model used for a material
 regulated decision must satisfy~\cite{pra_ss123}: Principle~1
