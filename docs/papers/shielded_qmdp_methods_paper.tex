@@ -44,7 +44,7 @@ under PRA SS1/23}
 \maketitle
 
 \begin{IEEEImpStatement}
-Current agentic machine-learning systems satisfy prudential model-risk requirements through governance documentation written after decisions are committed. This paper demonstrates that the four principles of the Bank of England's Supervisory Statement SS1/23 --- accountability under the Senior Managers Regime, tiered proportionality, conservatism in use, and continuous monitoring --- are implementable as checked runtime invariants, with a four-layer uncertainty gate and a tamper-evident SHA-256 audit architecture enforcing them at commit time. Cross-jurisdictional empirical evaluation on Taiwanese and Polish bankruptcy benchmarks shows that the controller refuses to commit under severe class imbalance and commits when signal is statistically defensible, evidencing dataset-general behavior rather than benchmark-fitted artifact. The open-source reference implementation, with 35 integration assertions anchored at a fixed commit, gives regulators, model-risk teams, and reviewers a concrete architectural claim to inspect, audit, and replicate --- moving AI compliance from paperwork into verifiable code.
+Current agentic machine-learning systems satisfy prudential model-risk requirements through governance documentation written after decisions are committed. This paper demonstrates that the four principles of the Bank of England's Supervisory Statement SS1/23---accountability under the Senior Managers Regime, tiered proportionality, conservatism in use, and continuous monitoring---are implementable as checked runtime invariants, with a four-layer uncertainty gate and a tamper-evident SHA-256 audit architecture enforcing them at commit time. Cross-jurisdictional empirical evaluation on Taiwanese and Polish bankruptcy benchmarks shows that the controller refuses to commit under severe class imbalance and commits when signal is statistically defensible, evidencing dataset-general behavior rather than benchmark-fitted artifact. The open-source reference implementation, with 35 integration assertions anchored at a fixed commit, gives regulators, model-risk teams, and reviewers a concrete architectural claim to inspect, audit, and replicate---moving AI compliance from paperwork into verifiable code.
 \end{IEEEImpStatement}
 
 \begin{abstract}
@@ -64,7 +64,7 @@ handback that transfers control to a human senior manager function
 \textsc{moderate}~$0.65$, \textsc{immaterial}~$0.50$) and every
 override is persisted as a tamper-evident audit entry carrying a
 SHA-256 digest, an SMF identifier, and a free-text justification.
-Empirical evaluation on two public bankruptcy benchmarks under
+Empirical evaluation of two public bankruptcy benchmarks under
 regime-split drift (Taiwanese BUSN9860 and Polish Companies
 Bankruptcy, both at $<5\%$ positive rates) demonstrates the central
 behavioral claim: the shield fires where it should. Under severe
@@ -134,8 +134,8 @@ This paper contributes:
     threshold to productivity scoring.
     \item A \emph{tamper-evident audit architecture}
     (Section~\ref{sec:audit}) is built around two frozen dataclasses:
-    an \texttt{AuditSnapshot}, which commits every shielded decision
-    to a SHA-256-digested record, and a \texttt{ThetaOverrideEntry},
+    \texttt{AuditSnapshot}, which commits every shielded decision
+    to a SHA-256-digested record, and \texttt{ThetaOverrideEntry},
     which forces any threshold change to carry a nonempty SMF audit
     note and a named SMF holder identifier. The override history is
     append-only.
@@ -214,7 +214,7 @@ the first two gaps can be closed by design rather than by audit.
 \subsection{Classical Q-MDP}
 Let $s \in \mathcal{S}$ be the latent state, $a \in \mathcal{A}$ be
 the action, $b(s)$ be the belief over states, and $Q^{*}(s,a)$ be
-the optimal MDP Q-value. Q-MDP approximation commits to
+the optimal MDP Q-value. The Q-MDP approximation commits to
 \begin{equation}
 a_{\mathrm{QMDP}}(b) = \arg\max_{a \in \mathcal{A}} \sum_{s} b(s)\,Q^{*}(s,a).
 \label{eq:qmdp}
@@ -261,7 +261,7 @@ snapshot.}
 \end{figure}
 
 When any layer fails, the controller does not fall back to another
-action; it produces HANDBACK disposition carrying the
+action; it produces a HANDBACK disposition carrying the
 first-failing-layer label. The caller --- which in a production
 stack is an SMF holder's dashboard --- is responsible for the next
 step.
@@ -326,11 +326,11 @@ any divergence is treated as evidence of tampering.
 % ===================================================================
 
 Every shielded commit produces an audit snapshot with the following
-fields: the timestamp, the risk tier, the full belief vector, the
-chosen action, the four per-layer booleans, the first-failing layer
-(or \texttt{None} if all layers passed), the point score, the
-conformal lower bound, the conformal upper bound, the entropy value,
-the tail-risk value, and the disposition (\texttt{COMMIT} or
+fields: timestamp, risk tier, full belief vector,
+chosen action, four per-layer booleans, first-failing layer
+(or \texttt{None} if all layers passed), point score,
+conformal lower bound, conformal upper bound, entropy value,
+tail-risk value, and disposition (\texttt{COMMIT} or
 \texttt{HANDBACK}). A SHA-256 digest is computed over the canonical
 serialization at construction and stored on the record.
 Figure~\ref{fig:audit_architecture} shows the data path.
@@ -419,8 +419,8 @@ exposes between-regime positive-rate drift from $6.15\%$ down to
 $1.54\%$. The Polish Companies Bankruptcy
 dataset~\cite{polish_bankruptcy} ($n = 43{,}405$, $d = 64$, positive
 rate $4.82\%$) is a natural 5-horizon panel (\texttt{year\_1}
-through \texttt{year\_5}), so we split by forecast horizon directly
-and use each horizon as its own regime. On each regime we fit the
+through \texttt{year\_5}), so we split it by forecast horizon directly
+and use each horizon as its own regime. For each regime, we fit the
 champion (a SMOTE-balanced stacked ensemble) and the neural
 challenger (a three-layer multilayer perceptron trained with Adam
 and binary cross-entropy under early stopping) on a $60\%$ training
@@ -432,9 +432,9 @@ the F1 difference. Verdicts are assigned by a bootstrap comparator:
 \textsc{inconclusive} otherwise.
 
 Tables~\ref{tab:results_busn} and~\ref{tab:results_polish} report
-the per-regime champion and challenger F1 point estimates, the
-$95\%$ bootstrap CI of the difference, the verdict, the parsimony
-flag firing rate, and the handback rate.
+the per-regime champion and challenger F1 point estimates,
+$95\%$ bootstrap CI of the difference, verdict, parsimony
+flag firing rate, and handback rate.
 
 \begin{table*}[!tbp]
 \caption{Per-regime empirical verdicts on the Taiwanese BUSN9860
@@ -462,7 +462,7 @@ Bankruptcy benchmark ($n = 43{,}405$; five forecast-horizon
 regimes). CI = $95\%$ percentile bootstrap of challenger F1 minus
 champion F1. Four of five regimes resolve to
 \textsc{champion\_wins}; the hardest regime (\texttt{year\_3}) is
-correctly flagged \textsc{inconclusive}.}
+correctly flagged as \textsc{inconclusive}.}
 \label{tab:results_polish}
 \centering
 \footnotesize
@@ -604,7 +604,7 @@ coherence test (\textsc{champion\_wins} implies a CI upper bound
 strictly below zero; \textsc{challenger\_wins} implies a CI lower
 bound strictly above zero; \textsc{inconclusive} implies a CI that
 straddles zero), rather than a conflated operating-threshold
-check: a \textsc{champion\_wins} verdict is awarded by statistical
+check: a \textsc{champion\_wins} verdict is awarded by the statistical
 dominance of the challenger's F1 shortfall, not by the champion
 clearing an absolute threshold. H5 is scoped to regimes with
 positive-fraction-holdout at least $0.04$ \emph{and} training-sample
