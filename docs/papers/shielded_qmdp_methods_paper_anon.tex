@@ -43,10 +43,10 @@
 for Partially Observable Decision Systems \\
 under PRA SS1/23}
 
-\author{Author details withheld for double-blind review%
+\author{Author details withheld for double-anonymized review%
 \thanks{Manuscript submitted December 2026.}%
-\thanks{Author affiliation and contact details withheld for double-blind peer review.}%
-\thanks{This paragraph will include the Associate Editor who handled this paper.}}
+\thanks{Author affiliation and contact details were withheld for double-anonymized peer review.}%
+\thanks{This paragraph will include the name of the Associate Editor who handled this paper.}}
 
 \markboth{IEEE Transactions on Artificial Intelligence, Vol.~XX, No.~X, Month~2027}%
 {Anonymous Submission: A Shielded Q-MDP Controller under PRA SS1/23}
@@ -248,16 +248,16 @@ stricter than Layer~1 and encodes SS1/23 Principle~3
 conservatism-in-use.
 
 \textbf{Layer 3 (Shannon-entropy handback).} Shannon entropy of
-the belief,
+the belief
 \begin{equation}
 H(b) = -\sum_{s} b(s)\,\log_2 b(s),
 \end{equation}
 is required to be below a tier-aware cap $H_t^{\mathrm{max}}$. When
 $H(b) > H_t^{\mathrm{max}}$, control is handed back to a named SMF
-holder with HANDBACK disposition recorded in the audit snapshot.
+holder with a HANDBACK disposition recorded in the audit snapshot.
 
 \textbf{Layer 4 (tail-risk floor).} An action-specific tail-risk
-estimator $r(a)$ (for instance the $\alpha$-quantile of the
+estimator $r(a)$ (for instance, the $\alpha$-quantile of the
 posterior over expected loss) satisfies $r(a) \leq r_t^{\mathrm{max}}$.
 
 \begin{figure}[!tbp]
@@ -372,7 +372,7 @@ expects.
 A reference implementation is made publicly available as an
 open-source Python
 package.\footnote{Source code and reproducibility pipeline available
-at an anonymised repository; URL withheld for double-blind review and
+at an anonymized repository; URL withheld for double-anonymized review and
 will be disclosed in the camera-ready version upon acceptance.} The
 implementation is organized as a layered architecture whose modules
 map directly to the sections above: a shielded Q-MDP controller
@@ -568,7 +568,7 @@ on imbalanced data: the challenger needs enough minority examples
 to learn, and SS1/23 Principle~2 materiality tiering is exactly
 the mechanism intended to limit its authority when it does not.
 
-\paragraph{Why the parsimony and handback rates are low.} Across
+\paragraph{Why are the parsimony and handback rates low?} Across
 both datasets, parsimony-flag firing rates sit in the
 $0.09$--$0.27$ range and handback rates in the $0.00$--$0.025$
 range. These are sample-level rates from a lower-bound heuristic
@@ -615,8 +615,8 @@ coherence test (\textsc{champion\_wins} implies a CI upper bound
 strictly below zero; \textsc{challenger\_wins} implies a CI lower
 bound strictly above zero; \textsc{inconclusive} implies a CI that
 straddles zero), rather than a conflated operating-threshold
-check: a \textsc{champion\_wins} verdict is awarded by the statistical
-dominance of the challenger's F1 shortfall, not by the champion
+check: a \textsc{champion\_wins} verdict reflects statistical
+dominance of the challenger's F1 shortfall, not the champion
 clearing an absolute threshold. H5 is scoped to regimes with
 positive-fraction-holdout at least $0.04$ \emph{and} training-sample
 size at least $2{,}000$, below which the SMOTE-balanced stacked
@@ -788,7 +788,7 @@ imbalance. \\
 \end{table}
 
 % ===================================================================
-% Acknowledgements section omitted for double-blind peer review.
+% Acknowledgements section omitted for double-anonymized peer review.
 % Will be restored upon acceptance to disclose: MSc dissertation
 % supervision, open-source library maintainers, and author attribution
 % for SS1/23/FS2/24 interpretation.
