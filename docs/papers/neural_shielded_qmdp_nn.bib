@@ -427,3 +427,142 @@
   journal = {Journal of Empirical Legal Studies},
   year    = {2024}
 }
+
+% =====================================================================
+% Related Work expansion appended 28 Dec 2026 (post-Draft 1 polish)
+% See docs/papers/neural_nn_plan.md for rationale on each addition.
+% =====================================================================
+
+% --- Safe RL (expansion for §3.1) -----------------------------------
+@article{thananjeyan2021recovery,
+  author  = {Thananjeyan, Brijen and Balakrishna, Ashwin and Nair, Suraj and Luo, Michael and Srinivasan, Krishnan and Hwang, Minho and Gonzalez, Joseph E. and Ibarz, Julian and Finn, Chelsea and Goldberg, Ken},
+  title   = {Recovery {RL}: Safe Reinforcement Learning with Learned Recovery Zones},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {6},
+  number  = {3},
+  pages   = {4915--4922},
+  year    = {2021},
+  doi     = {10.1109/LRA.2021.3070252}
+}
+@techreport{ray2019benchmarking,
+  author      = {Ray, Alex and Achiam, Joshua and Amodei, Dario},
+  title       = {Benchmarking Safe Exploration in Deep Reinforcement Learning},
+  institution = {OpenAI},
+  year        = {2019},
+  note        = {Safety Gym benchmark suite}
+}
+@inproceedings{sootla2022saute,
+  author    = {Sootla, Aivar and Cowen-Rivers, Alexander I. and Jafferjee, Taher and Wang, Ziyan and Mguni, David Henry and Wang, Jun and Ammar, Haitham Bou},
+  title     = {{SAUTE RL}: Almost Surely Safe Reinforcement Learning Using State Augmentation},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
+  year      = {2022}
+}
+
+% --- Conformal prediction (expansion for §3.2) ----------------------
+@article{lei2018distributionfree,
+  author  = {Lei, Jing and G'Sell, Max and Rinaldo, Alessandro and Tibshirani, Ryan J. and Wasserman, Larry},
+  title   = {Distribution-Free Predictive Inference for Regression},
+  journal = {Journal of the American Statistical Association},
+  volume  = {113},
+  number  = {523},
+  pages   = {1094--1111},
+  year    = {2018},
+  doi     = {10.1080/01621459.2017.1307116}
+}
+@inproceedings{gibbs2021adaptive,
+  author    = {Gibbs, Isaac and Cand{\`e}s, Emmanuel},
+  title     = {Adaptive Conformal Inference Under Distribution Shift},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021}
+}
+
+% --- GRPO lineage (expansion for §3.3) ------------------------------
+@inproceedings{rafailov2023direct,
+  author    = {Rafailov, Rafael and Sharma, Archit and Mitchell, Eric and Ermon, Stefano and Manning, Christopher D. and Finn, Chelsea},
+  title     = {Direct Preference Optimization: Your Language Model Is Secretly a Reward Model},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+@article{guo2025deepseek,
+  author  = {DeepSeek-AI},
+  title   = {{DeepSeek-R1}: Incentivizing Reasoning Capability in {LLMs} via Reinforcement Learning},
+  journal = {arXiv preprint arXiv:2501.12948},
+  year    = {2025}
+}
+
+% --- Differentiable shields (expansion for §3.4) --------------------
+@inproceedings{thananjeyan2020safety,
+  author    = {Thananjeyan, Brijen and Balakrishna, Ashwin and Rosolia, Ugo and Gonzalez, Joseph E. and Ames, Aaron and Goldberg, Ken},
+  title     = {{ABC-LMPC}: Safe Sample-Based Learning MPC for Stochastic Nonlinear Dynamical Systems with Adjustable Boundary Conditions},
+  booktitle = {Proceedings of the Workshop on the Algorithmic Foundations of Robotics (WAFR)},
+  year      = {2020}
+}
+
+% --- RAG extensions (expansion for §3.5) ----------------------------
+@inproceedings{shi2024replug,
+  author    = {Shi, Weijia and Min, Sewon and Yasunaga, Michihiro and Seo, Minjoon and James, Rich and Lewis, Mike and Zettlemoyer, Luke and Yih, Wen-tau},
+  title     = {{REPLUG}: Retrieval-Augmented Black-Box Language Models},
+  booktitle = {Proceedings of the North American Chapter of the Association for Computational Linguistics (NAACL)},
+  year      = {2024}
+}
+@article{izacard2022atlas,
+  author  = {Izacard, Gautier and Lewis, Patrick and Lomeli, Maria and Hosseini, Lucas and Petroni, Fabio and Schick, Timo and Dwivedi-Yu, Jane and Joulin, Armand and Riedel, Sebastian and Grave, Edouard},
+  title   = {Atlas: Few-Shot Learning with Retrieval-Augmented Language Models},
+  journal = {Journal of Machine Learning Research},
+  volume  = {24},
+  number  = {251},
+  pages   = {1--43},
+  year    = {2023}
+}
+
+% --- Distributional RL (expansion for §3.6) -------------------------
+@inproceedings{yang2019fqf,
+  author    = {Yang, Derek and Zhao, Li and Lin, Zichuan and Qin, Tao and Bian, Jiang and Liu, Tie-Yan},
+  title     = {Fully Parameterized Quantile Function for Distributional Reinforcement Learning},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+@book{bellemare2023distributional,
+  author    = {Bellemare, Marc G. and Dabney, Will and Rowland, Mark},
+  title     = {Distributional Reinforcement Learning},
+  publisher = {MIT Press},
+  year      = {2023}
+}
+
+% --- State-space models (expansion for §3.7) ------------------------
+@inproceedings{dao2024mamba2,
+  author    = {Dao, Tri and Gu, Albert},
+  title     = {Transformers Are {SSMs}: Generalized Models and Efficient Algorithms Through Structured State Space Duality},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
+  year      = {2024}
+}
+@article{peng2023rwkv,
+  author  = {Peng, Bo and Alcaide, Eric and Anthony, Quentin and Albalak, Alon and Arcadinho, Samuel and Biderman, Stella and Cao, Huanqi and Cheng, Xin and Chung, Michael and Grella, Matteo and GV, Kranthi Kiran and He, Xuzheng and Hou, Haowen and Lin, Jiaju and Kazienko, Przemyslaw and Kocon, Jan and Kong, Jiaming and Koptyra, Bartlomiej and Lau, Hayden and Mantri, Krishna Sri Ipsit and Mom, Ferdinand and Saito, Atsushi and Song, Guangyu and Tang, Xiangru and Wang, Bolun and Wind, Johan S. and Wozniak, Stanislaw and Zhang, Ruichong and Zhang, Zhenyuan and Zhao, Qihang and Zhou, Peng and Zhu, Jian and Zhu, Rui-Jie},
+  title   = {{RWKV}: Reinventing {RNNs} for the Transformer Era},
+  journal = {arXiv preprint arXiv:2305.13048},
+  year    = {2023}
+}
+
+% --- Temporal CNN (expansion for §3.8) ------------------------------
+@inproceedings{franceschi2019unsupervised,
+  author    = {Franceschi, Jean-Yves and Dieuleveut, Aymeric and Jaggi, Martin},
+  title     = {Unsupervised Scalable Representation Learning for Multivariate Time Series},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+
+% --- Financial RL (expansion for §3.9) ------------------------------
+@inproceedings{liu2022finrl,
+  author    = {Liu, Xiao-Yang and Xia, Ziyi and Rui, Jingyang and Gao, Jiechao and Yang, Hongyang and Zhu, Ming and Wang, Christina Dan and Wang, Zhaoran and Guo, Jian},
+  title     = {{FinRL-Meta}: Market Environments and Benchmarks for Data-Driven Financial Reinforcement Learning},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track},
+  year      = {2022}
+}
+@article{theate2021application,
+  author  = {Th{\'e}ate, Thibaut and Ernst, Damien},
+  title   = {An Application of Deep Reinforcement Learning to Algorithmic Trading},
+  journal = {Expert Systems with Applications},
+  volume  = {173},
+  year    = {2021},
+  doi     = {10.1016/j.eswa.2021.114632}
+}
