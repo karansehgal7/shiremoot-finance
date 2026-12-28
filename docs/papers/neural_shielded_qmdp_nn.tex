@@ -344,7 +344,15 @@ Risk-sensitive RL \citep{chow2017risk, ma2022conservative} optimises Conditional
 Value-at-Risk or variance-constrained objectives but typically parameterises risk
 as a single scalar; the four-layer shield used here allows multiple risk
 functionals (point score, lower bound, entropy, tail) to be enforced
-simultaneously with independent calibration sets.
+simultaneously with independent calibration sets. Recovery-based approaches
+\citep{thananjeyan2021recovery} learn explicit recovery zones to escape unsafe
+states but presume a reset-and-recover action is available at runtime, which is
+not the case for named-accountability regulatory settings where every committed
+action is a durable record under audit; state-augmentation methods
+\citep{sootla2022saute} shift safety into the state space itself and enjoy
+almost-sure safety guarantees under their reset assumptions. Safety Gym
+\citep{ray2019benchmarking} provides the standard benchmark infrastructure for
+quantifying constraint violation rates in comparison studies.
 
 \subsection{Conformal prediction}
 
@@ -359,16 +367,25 @@ as the implementation of the ``strictly stricter lower bound'' shield layer.
 Conformal prediction has been applied to deep learning calibration
 \citep{angelopoulos2020uncertainty, bates2021distributionfree} and to credit
 scoring and selective prediction broadly; we use it as a runtime safety
-invariant rather than for post-hoc calibration.
+invariant rather than for post-hoc calibration. The regression-oriented theory
+of distribution-free predictive inference \citep{lei2018distributionfree}
+provides the foundational guarantees that transfer directly to the per-tier
+coverage targets used in \cref{sec:shield}; and adaptive extensions for
+distribution shift \citep{gibbs2021adaptive} map onto the drift-aware calibration
+refresh we flag as future work in \cref{sec:discussion}.
 
 \subsection{Group Relative Policy Optimization}
 
 GRPO \citep{shao2024deepseekmath} eliminates the critic network required by PPO
 \citep{schulman2017proximal} by estimating advantages relatively within a sampled
 group of candidate rollouts. GRPO has been adopted widely in LLM reasoning
-post-training \citep{yuan2024advancing, cui2024process} and in verifiable-reward
-settings where a programmatic reward can be evaluated per candidate without a
-learned value function. We repurpose GRPO as an inference-time champion-challenger
+post-training \citep{yuan2024advancing, cui2024process, guo2025deepseek} and in
+verifiable-reward settings where a programmatic reward can be evaluated per
+candidate without a learned value function. Direct Preference Optimization
+\citep{rafailov2023direct} shows that the preference-based variant of this
+objective collapses to a closed-form reward model under a Bradley-Terry
+assumption, which we do not adopt here because our reward is the shield's own
+coverage verdict rather than a pairwise preference comparison. We repurpose GRPO as an inference-time champion-challenger
 sampler: candidates come from a mixture of a champion policy network and an
 ensemble of challenger architectures, and the group-relative advantage spread is
 used not as a training signal but as a Shannon-entropy handback trigger (see
@@ -380,10 +397,14 @@ Several works wrap neural policies in differentiable safety layers. Deep
 Deterministic Policy Gradient with safety filters
 \citep{dalal2018safe, pham2018optlayer} projects actions into a safe convex set
 at inference time. \citet{wabersich2021predictive} present a predictive safety
-filter rooted in robust model predictive control. These approaches guarantee
-safety relative to a known dynamical model; our setting differs in that the
-regulatory rule is retrieved at inference rather than compiled in, and the
-calibration guarantee is distributional rather than model-based.
+filter rooted in robust model predictive control. Adjustable-boundary
+model-predictive variants \citep{thananjeyan2020safety} further decouple the
+safety specification from the dynamics model by learning a boundary function,
+which is architecturally closer to our shield's calibration layer. These
+approaches guarantee safety relative to a known dynamical model or a learned
+boundary; our setting differs in that the regulatory rule is retrieved at
+inference rather than compiled in, and the calibration guarantee is
+distribution-free rather than model-based.
 
 \subsection{Retrieval-augmented generation for policy conditioning}
 
@@ -392,7 +413,12 @@ izacard2020leveraging} grounds model outputs in external text evidence. Dense
 retrievers using contrastively trained dual encoders
 \citep{karpukhin2020dense, xiong2021approximate} outperform classical BM25
 \citep{robertson2009bm25} on open-domain QA; hybrid BM25-dense fusion
-\citep{thakur2021beir} is routinely stronger than either alone. In our setting
+\citep{thakur2021beir} is routinely stronger than either alone. More recent
+work scales retrieval-augmented pretraining
+\citep{izacard2022atlas} and extends it to black-box access over frozen language
+models \citep{shi2024replug}, demonstrating that the retrieval interface can be
+kept external to the main policy parameters, which is the architectural stance
+we take with the versioned regulatory vector store in \cref{sec:grpo-rag}. In our setting
 the retrieved corpus is a versioned set of regulatory clauses and SMF override
 logs rather than an open-domain web corpus; the dual-encoder embeddings are
 projected into the Q-MDP forward pass via cross attention
@@ -404,9 +430,13 @@ rule.
 The categorical C51 head \citep{bellemare2017distributional} and Quantile
 Regression DQN \citep{dabney2018distributional} replace a scalar Q-value with a
 return distribution, enabling native access to lower-tail estimates. Implicit
-Quantile Networks \citep{dabney2018implicit} generalise this to arbitrary
-sampled quantiles. We use QR-DQN with $N = 100$ quantiles to feed the shield's
-tail-risk CVaR layer directly from the policy head.
+Quantile Networks \citep{dabney2018implicit} and Fully Parameterized Quantile
+Functions \citep{yang2019fqf} generalise this to arbitrary sampled quantiles
+and to a learnable parameterisation of the quantile fractions themselves. The
+textbook treatment in \citet{bellemare2023distributional} lays out the
+statistical-functional perspective we rely on for the Wasserstein-distance
+analysis of the tail-risk layer. We use QR-DQN with $N = 100$ quantiles to feed
+the shield's tail-risk CVaR layer directly from the policy head.
 
 \subsection{State-space and recurrent belief encoders}
 
@@ -414,24 +444,36 @@ Belief tracking in POMDPs is traditionally handled by Gated Recurrent Unit
 \citep{chung2014empirical} or Long Short-Term Memory \citep{hochreiter1997long}
 encoders. Recent linear state-space models \citep{gu2022efficiently, gu2023mamba}
 offer competitive sequence modelling at near-linear cost in sequence length and
-with improved long-range credit assignment; we treat the choice between GRU and
-Mamba as an architectural swap point and ablate it in
-\cref{sec:ablations}.
+with improved long-range credit assignment; the Mamba-2 formulation
+\citep{dao2024mamba2} unifies state-space and attention perspectives through
+structured state-space duality, enabling kernel-level hardware efficiency gains
+that matter at our paper's long BUSN9860 sequence horizons. Receptance-weighted
+key-value models \citep{peng2023rwkv} occupy a related design space,
+reinterpreting recurrence as a linear-attention variant. We treat the choice
+between GRU, LSTM, Mamba and Mamba-2 as an architectural swap point and ablate
+it in \cref{sec:ablations}.
 
 \subsection{Temporal convolutional feature extraction}
 
 Causal 1D temporal convolutions \citep{bai2018empirical, oord2016wavenet} extract
 local patterns from streaming data without the leakage of attention or
 bidirectional recurrence and without the vanishing-gradient issues of deep LSTMs
-at long horizons. We use dilated causal 1D-CNN layers as the first-stage feature
-extractor before the belief encoder.
+at long horizons. Unsupervised multivariate time-series representation learning
+through dilated convolutions \citep{franceschi2019unsupervised} shows that these
+architectures transfer well across irregular financial time series without
+label supervision, which is relevant to our cross-regime calibration strategy.
+We use dilated causal 1D-CNN layers as the first-stage feature extractor before
+the belief encoder.
 
 \subsection{Financial reinforcement learning and regulatory accountability}
 
 RL for finance has grown through portfolio management
 \citep{jiang2017deep, deng2017deep} and trading execution
-\citep{zhang2020deep, hambly2023recent}. Few of these works engage with named
-accountability under the Senior Manager Function regime
+\citep{zhang2020deep, hambly2023recent}; the FinRL-Meta benchmark
+\citep{liu2022finrl} and the deep trading-agent application study
+\citep{theate2021application} provide the standard reproducibility harness and
+single-asset decision baseline respectively. Few of these works engage with
+named accountability under the Senior Manager Function regime
 \citep{smcrFinalRules} or with the PRA~SS1/23 model risk management expectations
 \citep{praSS123}. Model risk governance papers tend to be prose rather than
 architecture \citep{bcbs2013principles}; the architectural stance adopted here

@@ -1,0 +1,33 @@
+# Pinned dependencies for the Neural Networks paper benchmark sweep.
+# See docs/papers/neural_nn_plan.md §6.3 for rationale.
+# Install with: pip install -r scripts/nn_benchmark_prep/requirements.txt
+# AFTER installing the main package: pip install -e .[dev,corpora,normalize]
+
+# Deep learning core
+torch==2.5.1
+transformers==4.46.3          # Mamba-2 support
+
+# Reinforcement learning libraries
+stable-baselines3==2.4.1       # B1, B6 baselines
+tianshou==0.5.1                # B2 QR-DQN
+omnisafe==0.5.1                # B3 CPO, B4 Lagrangian-TRPO
+gymnasium==1.0.0
+safety-gymnasium==1.0.0
+
+# Projection safety filter (B5)
+cvxpy==1.6.0
+
+# Statistics + bootstrap
+numpy==1.26.4
+scipy==1.14.1
+scikit-learn==1.5.2
+
+# MinHash + LSH (reused from Shiremoot Regulatory R2.4)
+datasketch==1.6.5
+
+# Audit
+cryptography==44.0.0            # SHA-256 via existing shiremoot_finance.audit
+
+# Observability
+tqdm==4.67.1
+rich==13.9.4
