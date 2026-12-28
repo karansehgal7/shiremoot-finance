@@ -1,0 +1,429 @@
+%% =====================================================================
+%% Bibliography for Neural Networks (Elsevier) submission
+%% Draft 1 — all entries are real published / arXiv-indexed works
+%% =====================================================================
+
+% --- Author's prior framework work (anonymised until TAI accept) -----
+@article{authorPriorFramework,
+  author  = {Sehgal, Karan},
+  title   = {A Shielded {Q-MDP} Controller with Verifiable Audit Invariants for Partially Observable Decision Systems under {PRA SS1/23}},
+  journal = {IEEE Transactions on Artificial Intelligence},
+  note    = {Under review, Manuscript ID TAI-2026-Dec-A-03129},
+  year    = {2026}
+}
+
+% --- PRA / BCBS / SMCR regulatory primary sources -------------------
+@misc{praSS123,
+  author       = {{Prudential Regulation Authority}},
+  title        = {Supervisory Statement {SS1/23}: Model Risk Management Principles for Banks},
+  howpublished = {Bank of England},
+  year         = {2023}
+}
+@misc{bcbs2013principles,
+  author       = {{Basel Committee on Banking Supervision}},
+  title        = {Principles for Effective Risk Data Aggregation and Risk Reporting ({BCBS} 239)},
+  howpublished = {Bank for International Settlements},
+  year         = {2013}
+}
+@misc{smcrFinalRules,
+  author       = {{Prudential Regulation Authority and Financial Conduct Authority}},
+  title        = {Strengthening Accountability in Banking: {A} Changed Approach to Enforcement},
+  howpublished = {Bank of England / FCA},
+  year         = {2016}
+}
+@misc{nist2015fips,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {Secure Hash Standard ({SHS}), {FIPS} {PUB} 180-4},
+  howpublished = {U.S. Department of Commerce},
+  year         = {2015},
+  doi          = {10.6028/NIST.FIPS.180-4}
+}
+
+% --- POMDP / Q-MDP classics -----------------------------------------
+@inproceedings{littman1995learning,
+  author    = {Littman, Michael L. and Cassandra, Anthony R. and Kaelbling, Leslie Pack},
+  title     = {Learning Policies for Partially Observable Environments: {S}caling Up},
+  booktitle = {Proceedings of the Twelfth International Conference on Machine Learning},
+  pages     = {362--370},
+  year      = {1995}
+}
+@article{kaelbling1998planning,
+  author  = {Kaelbling, Leslie Pack and Littman, Michael L. and Cassandra, Anthony R.},
+  title   = {Planning and Acting in Partially Observable Stochastic Domains},
+  journal = {Artificial Intelligence},
+  volume  = {101},
+  number  = {1-2},
+  pages   = {99--134},
+  year    = {1998},
+  doi     = {10.1016/S0004-3702(98)00023-X}
+}
+
+% --- Constrained MDP / Safe RL --------------------------------------
+@book{altman1999constrained,
+  author    = {Altman, Eitan},
+  title     = {Constrained {M}arkov Decision Processes},
+  publisher = {Chapman and Hall/CRC},
+  year      = {1999}
+}
+@inproceedings{achiam2017constrained,
+  author    = {Achiam, Joshua and Held, David and Tamar, Aviv and Abbeel, Pieter},
+  title     = {Constrained Policy Optimization},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  pages     = {22--31},
+  year      = {2017}
+}
+@inproceedings{tessler2018reward,
+  author    = {Tessler, Chen and Mankowitz, Daniel J. and Mannor, Shie},
+  title     = {Reward Constrained Policy Optimization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2019},
+  note      = {arXiv:1805.11074}
+}
+@inproceedings{paternain2019constrained,
+  author    = {Paternain, Santiago and Chamon, Luiz F. O. and Calvo-Fullana, Miguel and Ribeiro, Alejandro},
+  title     = {Constrained Reinforcement Learning Has Zero Duality Gap},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+@inproceedings{stooke2020responsive,
+  author    = {Stooke, Adam and Achiam, Joshua and Abbeel, Pieter},
+  title     = {Responsive Safety in Reinforcement Learning by {PID} Lagrangian Methods},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
+  year      = {2020}
+}
+@inproceedings{alshiekh2018safe,
+  author    = {Alshiekh, Mohammed and Bloem, Roderick and Ehlers, R{\"u}diger and K{\"o}nighofer, Bettina and Niekum, Scott and Topcu, Ufuk},
+  title     = {Safe Reinforcement Learning via Shielding},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2018}
+}
+@inproceedings{bastani2018verifiable,
+  author    = {Bastani, Osbert and Pu, Yewen and Solar-Lezama, Armando},
+  title     = {Verifiable Reinforcement Learning via Policy Extraction},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2018}
+}
+@article{chow2017risk,
+  author  = {Chow, Yinlam and Ghavamzadeh, Mohammad and Janson, Lucas and Pavone, Marco},
+  title   = {Risk-Constrained Reinforcement Learning with Percentile Risk Criteria},
+  journal = {Journal of Machine Learning Research},
+  volume  = {18},
+  number  = {167},
+  pages   = {1--51},
+  year    = {2017}
+}
+@inproceedings{ma2022conservative,
+  author    = {Ma, Yecheng Jason and Jayaraman, Dinesh and Bastani, Osbert},
+  title     = {Conservative and Adaptive Penalty for Model-Based Safe Reinforcement Learning},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2022}
+}
+@article{garcia2015comprehensive,
+  author  = {Garc{\'\i}a, Javier and Fern{\'a}ndez, Fernando},
+  title   = {A Comprehensive Survey on Safe Reinforcement Learning},
+  journal = {Journal of Machine Learning Research},
+  volume  = {16},
+  pages   = {1437--1480},
+  year    = {2015}
+}
+@inproceedings{dalal2018safe,
+  author = {Dalal, Gal and Dvijotham, Krishnamurthy and Vecerik, Matej and Hester, Todd and Paduraru, Cosmin and Tassa, Yuval},
+  title  = {Safe Exploration in Continuous Action Spaces},
+  year   = {2018},
+  note   = {arXiv:1801.08757}
+}
+@inproceedings{pham2018optlayer,
+  author    = {Pham, Tu-Hoa and De Magistris, Giovanni and Tachibana, Ryuki},
+  title     = {{OptLayer} - Practical Constrained Optimization for Deep Reinforcement Learning in the Real World},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2018}
+}
+@article{wabersich2021predictive,
+  author  = {Wabersich, Kim Peter and Zeilinger, Melanie N.},
+  title   = {A Predictive Safety Filter for Learning-Based Control of Constrained Nonlinear Dynamical Systems},
+  journal = {Automatica},
+  volume  = {129},
+  year    = {2021},
+  doi     = {10.1016/j.automatica.2021.109597}
+}
+@inproceedings{kumar2020conservative,
+  author    = {Kumar, Aviral and Zhou, Aurick and Tucker, George and Levine, Sergey},
+  title     = {Conservative {Q-Learning} for Offline Reinforcement Learning},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020}
+}
+
+% --- Conformal prediction -------------------------------------------
+@book{vovk2005algorithmic,
+  author    = {Vovk, Vladimir and Gammerman, Alexander and Shafer, Glenn},
+  title     = {Algorithmic Learning in a Random World},
+  publisher = {Springer},
+  year      = {2005}
+}
+@article{angelopoulos2023gentle,
+  author  = {Angelopoulos, Anastasios N. and Bates, Stephen},
+  title   = {Conformal Prediction: {A} Gentle Introduction},
+  journal = {Foundations and Trends in Machine Learning},
+  volume  = {16},
+  number  = {4},
+  pages   = {494--591},
+  year    = {2023},
+  doi     = {10.1561/2200000101}
+}
+@inproceedings{romano2019conformalized,
+  author    = {Romano, Yaniv and Patterson, Evan and Cand{\`e}s, Emmanuel J.},
+  title     = {Conformalized Quantile Regression},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+@article{shafer2008tutorial,
+  author  = {Shafer, Glenn and Vovk, Vladimir},
+  title   = {A Tutorial on Conformal Prediction},
+  journal = {Journal of Machine Learning Research},
+  volume  = {9},
+  pages   = {371--421},
+  year    = {2008}
+}
+@inproceedings{papadopoulos2002inductive,
+  author    = {Papadopoulos, Harris and Proedrou, Kostas and Vovk, Volodya and Gammerman, Alex},
+  title     = {Inductive Confidence Machines for Regression},
+  booktitle = {Proceedings of the 13th European Conference on Machine Learning (ECML)},
+  year      = {2002}
+}
+@inproceedings{angelopoulos2020uncertainty,
+  author    = {Angelopoulos, Anastasios and Bates, Stephen and Malik, Jitendra and Jordan, Michael I.},
+  title     = {Uncertainty Sets for Image Classifiers using Conformal Prediction},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2021},
+  note      = {arXiv:2009.14193}
+}
+@article{bates2021distributionfree,
+  author  = {Bates, Stephen and Angelopoulos, Anastasios and Lei, Lihua and Malik, Jitendra and Jordan, Michael I.},
+  title   = {Distribution-Free, Risk-Controlling Prediction Sets},
+  journal = {Journal of the ACM},
+  volume  = {68},
+  number  = {6},
+  year    = {2021}
+}
+@inproceedings{gibbs2021adaptive,
+  author    = {Gibbs, Isaac and Cand{\`e}s, Emmanuel J.},
+  title     = {Adaptive Conformal Inference Under Distribution Shift},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021}
+}
+@inproceedings{tibshirani2019conformal,
+  author    = {Tibshirani, Ryan J. and Barber, Rina Foygel and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya},
+  title     = {Conformal Prediction Under Covariate Shift},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+
+% --- Distributional RL ----------------------------------------------
+@inproceedings{bellemare2017distributional,
+  author    = {Bellemare, Marc G. and Dabney, Will and Munos, R{\'e}mi},
+  title     = {A Distributional Perspective on Reinforcement Learning},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  year      = {2017}
+}
+@inproceedings{dabney2018distributional,
+  author    = {Dabney, Will and Rowland, Mark and Bellemare, Marc G. and Munos, R{\'e}mi},
+  title     = {Distributional Reinforcement Learning with Quantile Regression},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2018}
+}
+@inproceedings{dabney2018implicit,
+  author    = {Dabney, Will and Ostrovski, Georg and Silver, David and Munos, R{\'e}mi},
+  title     = {Implicit Quantile Networks for Distributional Reinforcement Learning},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  year      = {2018}
+}
+@article{mnih2015human,
+  author  = {Mnih, Volodymyr and Kavukcuoglu, Koray and Silver, David and Rusu, Andrei A. and Veness, Joel and others},
+  title   = {Human-Level Control through Deep Reinforcement Learning},
+  journal = {Nature},
+  volume  = {518},
+  pages   = {529--533},
+  year    = {2015},
+  doi     = {10.1038/nature14236}
+}
+
+% --- Policy optimization: PPO, GRPO ---------------------------------
+@article{schulman2017proximal,
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  title   = {Proximal Policy Optimization Algorithms},
+  journal = {arXiv preprint arXiv:1707.06347},
+  year    = {2017}
+}
+@article{shao2024deepseekmath,
+  author  = {Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and Xu, Runxin and Song, Junxiao and Zhang, Mingchuan and Li, Y. K. and Wu, Y. and Guo, Daya},
+  title   = {{DeepSeekMath}: Pushing the Limits of Mathematical Reasoning in Open Language Models},
+  journal = {arXiv preprint arXiv:2402.03300},
+  year    = {2024}
+}
+@article{yuan2024advancing,
+  author = {Yuan, Weizhe and Pang, Richard Yuanzhe and Cho, Kyunghyun and Sukhbaatar, Sainbayar and Xu, Jing and Weston, Jason},
+  title  = {Self-Rewarding Language Models},
+  year   = {2024},
+  note   = {arXiv:2401.10020}
+}
+@article{cui2024process,
+  author = {Cui, Ganqu and Yuan, Lifan and Wang, Zefan and Wang, Hanbin and Li, Wendi and He, Bingxiang and Fan, Yuchen and Yu, Tianyu and Xu, Qixin and Chen, Weize and others},
+  title  = {Process Reinforcement through Implicit Rewards},
+  year   = {2024},
+  note   = {arXiv:2502.01456}
+}
+
+% --- Retrieval-augmented generation & dense retrieval ---------------
+@inproceedings{lewis2020retrieval,
+  author    = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and K{\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
+  title     = {Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020}
+}
+@inproceedings{guu2020realm,
+  author    = {Guu, Kelvin and Lee, Kenton and Tung, Zora and Pasupat, Panupong and Chang, Ming-Wei},
+  title     = {{REALM}: Retrieval-Augmented Language Model Pre-Training},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
+  year      = {2020}
+}
+@inproceedings{izacard2020leveraging,
+  author    = {Izacard, Gautier and Grave, Edouard},
+  title     = {Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering},
+  booktitle = {Proceedings of the 16th Conference of the European Chapter of the ACL},
+  year      = {2021}
+}
+@inproceedings{karpukhin2020dense,
+  author    = {Karpukhin, Vladimir and Oguz, Barlas and Min, Sewon and Lewis, Patrick and Wu, Ledell and Edunov, Sergey and Chen, Danqi and Yih, Wen-tau},
+  title     = {Dense Passage Retrieval for Open-Domain Question Answering},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2020}
+}
+@inproceedings{xiong2021approximate,
+  author    = {Xiong, Lee and Xiong, Chenyan and Li, Ye and Tang, Kwok-Fung and Liu, Jialin and Bennett, Paul and Ahmed, Junaid and Overwijk, Arnold},
+  title     = {Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2021}
+}
+@article{robertson2009bm25,
+  author  = {Robertson, Stephen and Zaragoza, Hugo},
+  title   = {The Probabilistic Relevance Framework: {BM25} and Beyond},
+  journal = {Foundations and Trends in Information Retrieval},
+  volume  = {3},
+  number  = {4},
+  pages   = {333--389},
+  year    = {2009}
+}
+@inproceedings{thakur2021beir,
+  author    = {Thakur, Nandan and Reimers, Nils and R{\"u}ckl{\'e}, Andreas and Srivastava, Abhishek and Gurevych, Iryna},
+  title     = {{BEIR}: A Heterogeneous Benchmark for Zero-Shot Evaluation of Information Retrieval Models},
+  booktitle = {NeurIPS Datasets and Benchmarks Track},
+  year      = {2021}
+}
+@inproceedings{cormack2009reciprocal,
+  author    = {Cormack, Gordon V. and Clarke, Charles L. A. and B{\"u}ttcher, Stefan},
+  title     = {Reciprocal Rank Fusion Outperforms {Condorcet} and Individual Rank Learning Methods},
+  booktitle = {Proceedings of the 32nd International ACM SIGIR Conference},
+  year      = {2009}
+}
+
+% --- Transformers, SSMs, recurrent encoders, CNNs -------------------
+@inproceedings{vaswani2017attention,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},
+  title     = {Attention Is All You Need},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2017}
+}
+@inproceedings{chung2014empirical,
+  author = {Chung, Junyoung and Gulcehre, Caglar and Cho, Kyunghyun and Bengio, Yoshua},
+  title  = {Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling},
+  year   = {2014},
+  note   = {arXiv:1412.3555}
+}
+@article{hochreiter1997long,
+  author  = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  title   = {Long Short-Term Memory},
+  journal = {Neural Computation},
+  volume  = {9},
+  number  = {8},
+  pages   = {1735--1780},
+  year    = {1997}
+}
+@inproceedings{gu2022efficiently,
+  author    = {Gu, Albert and Goel, Karan and R{\'e}, Christopher},
+  title     = {Efficiently Modeling Long Sequences with Structured State Spaces},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022}
+}
+@article{gu2023mamba,
+  author = {Gu, Albert and Dao, Tri},
+  title  = {Mamba: Linear-Time Sequence Modeling with Selective State Spaces},
+  year   = {2023},
+  note   = {arXiv:2312.00752}
+}
+@article{bai2018empirical,
+  author = {Bai, Shaojie and Kolter, J. Zico and Koltun, Vladlen},
+  title  = {An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling},
+  year   = {2018},
+  note   = {arXiv:1803.01271}
+}
+@inproceedings{oord2016wavenet,
+  author = {van den Oord, A{\"a}ron and Dieleman, Sander and Zen, Heiga and Simonyan, Karen and Vinyals, Oriol and Graves, Alex and Kalchbrenner, Nal and Senior, Andrew and Kavukcuoglu, Koray},
+  title  = {{WaveNet}: {A} Generative Model for Raw Audio},
+  year   = {2016},
+  note   = {arXiv:1609.03499}
+}
+@inproceedings{guo2017calibration,
+  author    = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
+  title     = {On Calibration of Modern Neural Networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  year      = {2017}
+}
+
+% --- Financial RL ---------------------------------------------------
+@article{jiang2017deep,
+  author  = {Jiang, Zhengyao and Xu, Dixing and Liang, Jinjun},
+  title   = {A Deep Reinforcement Learning Framework for the Financial Portfolio Management Problem},
+  journal = {arXiv preprint arXiv:1706.10059},
+  year    = {2017}
+}
+@article{deng2017deep,
+  author  = {Deng, Yue and Bao, Feng and Kong, Youyong and Ren, Zhiquan and Dai, Qionghai},
+  title   = {Deep Direct Reinforcement Learning for Financial Signal Representation and Trading},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  volume  = {28},
+  number  = {3},
+  pages   = {653--664},
+  year    = {2017}
+}
+@article{zhang2020deep,
+  author  = {Zhang, Zihao and Zohren, Stefan and Roberts, Stephen},
+  title   = {Deep Reinforcement Learning for Trading},
+  journal = {The Journal of Financial Data Science},
+  volume  = {2},
+  number  = {2},
+  pages   = {25--40},
+  year    = {2020}
+}
+@article{hambly2023recent,
+  author  = {Hambly, Ben and Xu, Renyuan and Yang, Huining},
+  title   = {Recent Advances in Reinforcement Learning in Finance},
+  journal = {Mathematical Finance},
+  volume  = {33},
+  number  = {3},
+  pages   = {437--503},
+  year    = {2023}
+}
+
+% --- LLM hallucination in legal / regulatory text -------------------
+@article{dahl2024hallucinating,
+  author  = {Dahl, Matthew and Magesh, Varun and Suzgun, Mirac and Ho, Daniel E.},
+  title   = {Hallucinating Law: Legal Mistakes with Large Language Models Are Pervasive},
+  journal = {Stanford HAI},
+  year    = {2024}
+}
+@article{magesh2024hallucination,
+  author  = {Magesh, Varun and Surani, Faiz and Dahl, Matthew and Suzgun, Mirac and Manning, Christopher D. and Ho, Daniel E.},
+  title   = {Hallucination-Free? Assessing the Reliability of Leading {AI} Legal Research Tools},
+  journal = {Journal of Empirical Legal Studies},
+  year    = {2024}
+}
