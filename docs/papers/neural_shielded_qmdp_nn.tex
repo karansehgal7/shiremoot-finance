@@ -1,0 +1,882 @@
+%% =====================================================================
+%% Neural Networks (Elsevier) submission — Draft 1
+%% Target venue: Neural Networks journal, Elsevier (IF ~7)
+%% Class: elsarticle [preprint,12pt,review]
+%% Author: Karan Sehgal (sole-author convention locked 8 Dec 2026)
+%% Repository: shiremoot-finance/docs/papers/
+%% =====================================================================
+\documentclass[preprint,12pt,review]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{algorithm,algpseudocode}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+\usepackage{tabularx}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\journal{Neural Networks}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Neural Implementation of the Shielded Q-MDP Controller:\\
+CNN-RNN State Belief, RAG-Grounded GRPO Inference,\\
+and Differentiable Conformal Shielding under PRA~SS1/23}
+
+\author[kent]{Karan Sehgal\corref{cor1}}
+\ead{K.Sehgal@kent.ac.uk}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[kent]{organization={Kent Business School, University of Kent},
+                   addressline={Canterbury},
+                   city={Kent},
+                   postcode={CT2 7PE},
+                   country={United Kingdom}}
+
+\begin{abstract}
+We present a deep learning implementation of the shielded Q-MDP controller previously
+introduced as a safety framework for partially observable decision systems under the
+Prudential Regulation Authority's model risk management expectations (PRA~SS1/23). The
+earlier framework formulation operates at a tabular / linear policy level and leaves
+open the question of how to realise its four-layer safety shield---conformal point
+score, strictly stricter lower bound, Shannon-entropy handback, and tail-risk quantile
+floor---inside a modern deep learning stack. This paper closes that gap. We propose a
+causal 1D-CNN temporal feature extractor feeding a recurrent (GRU) or state-space
+(Mamba) belief encoder whose hidden state $h_t$ approximates the posterior
+$P(s_t \mid o_{1:t}, a_{1:t-1})$ in the partially observable setting. A Quantile
+Regression DQN head outputs a full quantile distribution $Z_\theta(h_t, a)$, giving
+the shield native access to lower-tail risk without a separate critic network. Policy
+decisions are grounded against a versioned regulatory corpus via a hybrid BM25-dense
+retriever whose embeddings are projected into the Q-MDP forward pass via cross
+attention, dynamically conditioning the tier threshold
+$\theta_{\mathrm{tier}} \in \{0.85, 0.75, 0.65, 0.50\}$ on the exact regulatory tier
+of the current decision. Inference uses Group Relative Policy Optimization (GRPO) to
+sample a group of champion and challenger candidate actions, scoring them against a
+composite reward functional and detecting disagreement via belief-dispersion spikes.
+All four shield layers are implemented as deterministic, non-trainable runtime neural
+gates: inductive conformal prediction, conformalised quantile regression lower bound,
+Shannon-entropy handback, and QR-DQN tail-risk CVaR floor. On commit, a tamper-evident
+SHA-256 digest binds the state tensor, model weight hash, Senior Manager Function
+identifier, justification text, and timestamp into an append-only audit record. The
+paper establishes the formal POMDP~+~CMDP~+~conformal-shield formalism underpinning
+the architecture, surveys prior work on safe reinforcement learning, conformal
+prediction, GRPO, and differentiable shields, and sets out the empirical and ablation
+protocol for the companion experimental study.
+\end{abstract}
+
+\begin{keyword}
+Partially observable MDP \sep
+Safe reinforcement learning \sep
+Conformal prediction \sep
+Group relative policy optimization \sep
+Distributional reinforcement learning \sep
+Retrieval-augmented generation \sep
+Model risk management \sep
+Regulatory compliance \sep
+Tamper-evident audit
+\end{keyword}
+
+\end{frontmatter}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+% =====================================================================
+
+Partial observability is the normal operating regime of financial decision systems:
+the underlying portfolio or counterparty state $s_t$ is never directly observable;
+the controller sees only noisy observations $o_t$ (transactions, market ticks,
+credit logs) and must act on an approximate belief
+$b_t \approx P(s_t \mid o_{1:t}, a_{1:t-1})$. Q-MDP
+\citep{littman1995learning,kaelbling1998planning} provides a tractable approximation
+for action selection under uncertainty, but the standard formulation offers no
+built-in mechanism for enforcing the three concurrent constraints a prudentially
+regulated firm faces: statistical validity under distribution shift, tiered
+conservatism aligned with regulatory materiality classes, and tamper-evident
+accountability for the Senior Manager Function (SMF) holder who carries personal
+liability for the model's outputs.
+
+An earlier treatment \citep{authorPriorFramework} formalises these constraints as a
+four-layer safety shield---conformal point score, strictly stricter lower bound,
+Shannon-entropy handback, and tail-risk quantile floor---wrapping the Q-MDP policy
+and gating every commit action against the Prudential Regulation Authority's
+model risk management expectations \citep{praSS123}. That treatment is framework
+level: it establishes the invariants but implements them in a tabular / linear policy
+setting on structured credit features, and it leaves open whether and how the shield
+can be realised inside a modern deep learning stack without losing its finite-sample
+guarantees.
+
+This paper closes that gap. Three design pressures must be reconciled. First, deep
+networks are naturally overconfident \citep{guo2017calibration}: a vanilla softmax
+head routinely assigns probability mass well above its empirical accuracy, which
+would silently inflate the shield's point-score layer and defeat conservatism in use.
+Second, regulatory tiering is not a hard-coded constant: the threshold
+$\theta_{\mathrm{tier}}$ depends on which specific regulatory clause, firm-internal
+policy, or SMF override precedent governs the current decision, and rules evolve.
+Third, a black-box end-to-end learned shield would itself fall under the regulatory
+scope it is meant to enforce, creating a model risk about the model risk controller;
+the shield must therefore be deterministic at runtime and updatable only through
+formal validation gates.
+
+Our contribution is a deep learning architecture that satisfies all three pressures
+simultaneously. We make four technical contributions:
+
+\begin{enumerate}
+    \item \textbf{A neural Q-MDP backbone} that combines causal 1D-CNN temporal
+    feature extraction over high-frequency event streams with a recurrent (GRU) or
+    state-space (Mamba, \citealp{gu2023mamba}) belief encoder, feeding a Quantile
+    Regression DQN head \citep{dabney2018distributional} that outputs a full
+    quantile distribution $Z_\theta(h_t, a)$ and gives downstream layers native
+    access to lower-tail risk.
+    \item \textbf{Policy-grounded retrieval-augmented GRPO inference} that queries a
+    versioned vector store of regulatory clauses, bank-internal tiering matrices,
+    and SMF override logs via a hybrid BM25-dense retriever, projects the retrieved
+    embeddings into the forward pass by cross attention
+    \citep{vaswani2017attention}, and uses Group Relative Policy Optimization
+    \citep{shao2024deepseekmath} at inference time to sample a group of champion and
+    challenger candidate actions whose relative advantage spread detects
+    disagreement.
+    \item \textbf{A differentiable but runtime-frozen conformal shield} implementing
+    all four layers from the framework paper as deterministic neural gates:
+    Inductive Conformal Prediction \citep{vovk2005algorithmic,
+    angelopoulos2023gentle} for the point score, Conformalised Quantile Regression
+    \citep{romano2019conformalized} for the strictly stricter lower bound, Shannon
+    entropy over the champion-challenger action distribution for the handback
+    trigger, and Conditional Value-at-Risk extracted from the QR-DQN quantile head
+    for the tail-risk floor. Calibration quantiles and tier thresholds are
+    non-trainable at runtime; updates occur only through formal model validation.
+    \item \textbf{A runtime audit loop} that binds every commit action's state
+    tensor, model weight hash, SMF identifier, justification text, and timestamp
+    into an append-only SHA-256 digest, making retrospective tampering with the
+    model risk record cryptographically detectable without requiring external
+    blockchain infrastructure.
+\end{enumerate}
+
+\paragraph{Scope relative to prior framework work.} We cite our own prior framework
+paper \citep{authorPriorFramework} for the shield design; the present paper
+\emph{implements} that shield in a deep learning stack and establishes the
+corresponding neural architecture, retrieval and inference pipeline, and audit
+protocol. The empirical substantiation is deferred to the companion experimental
+study.
+
+\paragraph{Paper structure.} \Cref{sec:formalism} formalises the problem as a
+constrained POMDP with a conformal shield constraint set.
+\Cref{sec:related} surveys prior work on safe reinforcement learning, conformal
+prediction, GRPO, differentiable shields, and financial RL.
+\Cref{sec:backbone,sec:grpo-rag,sec:shield,sec:audit} develop the four architectural
+contributions. \Cref{sec:experiments,sec:ablations} describe the empirical and
+ablation protocol. \Cref{sec:discussion} discusses PRA~SS1/23 proportionality
+mapping, limitations, and the regulatory implications of the resulting system.
+\Cref{sec:conclusion} concludes.
+
+% =====================================================================
+\section{Formal Problem Formulation}
+\label{sec:formalism}
+% =====================================================================
+
+We develop the formalism in three steps: a Partially Observable Markov Decision
+Process (POMDP) baseline, a Constrained MDP (CMDP) extension that encodes the
+regulatory tier constraints, and a conformal prediction layer that converts the
+CMDP's soft constraints into finite-sample valid runtime invariants.
+
+\subsection{POMDP baseline}
+\label{sec:pomdp}
+
+A POMDP is a tuple $(\mathcal{S}, \mathcal{A}, \mathcal{O}, T, Z, R, \gamma)$ where
+$\mathcal{S}$ is the state space, $\mathcal{A}$ the action space, $\mathcal{O}$ the
+observation space, $T: \mathcal{S} \times \mathcal{A} \to \Delta(\mathcal{S})$ the
+transition kernel, $Z: \mathcal{S} \times \mathcal{A} \to \Delta(\mathcal{O})$ the
+observation kernel, $R: \mathcal{S} \times \mathcal{A} \to \mathbb{R}$ the reward,
+and $\gamma \in [0, 1)$ the discount factor \citep{kaelbling1998planning}. The
+agent maintains a belief $b_t \in \Delta(\mathcal{S})$ updated as
+
+\begin{equation}
+    b_{t+1}(s') \;=\;
+    \eta \; Z(o_{t+1} \mid s', a_t) \sum_{s \in \mathcal{S}}
+    T(s' \mid s, a_t) \, b_t(s),
+    \label{eq:belief-update}
+\end{equation}
+
+where $\eta$ is a normalising constant. In closed form \cref{eq:belief-update} is
+intractable in continuous state spaces; we approximate the belief by a parametric
+recurrent encoder $h_t = f_\theta(h_{t-1}, o_t)$, treating $h_t$ as a sufficient
+statistic of the posterior for downstream decision making. The Q-MDP approximation
+\citep{littman1995learning} then selects actions according to
+$a_t = \arg\max_a \sum_s b_t(s) Q^*_{\text{MDP}}(s, a)$, which under the neural
+parameterisation becomes $a_t = \arg\max_a Q_\theta(h_t, a)$ with $Q_\theta$ a
+neural Q-function with hidden-state input.
+
+\subsection{Constrained MDP with tiered conservatism}
+\label{sec:cmdp}
+
+PRA~SS1/23 \citep{praSS123} requires conservative handling of model outputs under
+uncertainty, with the degree of conservatism graded by the model's materiality
+tier. We formalise this as a Constrained MDP (CMDP, \citealp{altman1999constrained}):
+a POMDP augmented with $n$ constraint cost functions
+$C_i: \mathcal{S} \times \mathcal{A} \to \mathbb{R}_{\geq 0}$ and thresholds $d_i$.
+The objective is
+
+\begin{equation}
+    \max_{\pi} \;\mathbb{E}_\pi \left[ \sum_{t=0}^{\infty} \gamma^t R(s_t, a_t) \right]
+    \quad \text{s.t.} \quad
+    \mathbb{E}_\pi \left[ \sum_{t=0}^{\infty} \gamma^t C_i(s_t, a_t) \right] \leq d_i,
+    \;\; i \in [n].
+    \label{eq:cmdp-obj}
+\end{equation}
+
+In our setting, three constraints are decisive:
+
+\begin{description}
+    \item[$C_{\text{conf}}$] a conformal non-conformity cost that penalises actions
+    whose policy probability falls below the tier threshold;
+    \item[$C_{\text{ent}}$] an ambiguity cost that penalises commits taken under
+    high champion-challenger disagreement entropy;
+    \item[$C_{\text{tail}}$] a tail-risk cost that penalises actions whose
+    lower-tail distributional estimate crosses a materiality-specific limit.
+\end{description}
+
+The four tier thresholds
+$\theta_{\mathrm{tier}} \in \{0.85, 0.75, 0.65, 0.50\}$ correspond to
+CRITICAL, MATERIAL, MODERATE, and IMMATERIAL materiality classes per the model
+risk management policy locked in the framework paper \citep{authorPriorFramework},
+with lower values of $\theta_{\mathrm{tier}}$ permitting more commits and higher
+values triggering more handbacks to the SMF holder.
+
+\subsection{Conformal shield constraint set}
+\label{sec:conformal}
+
+A CMDP by itself provides only expectation-level guarantees: on average, the
+constraints are satisfied. For model risk governance the ex post expectation is not
+a sufficient statistic; the firm must guarantee that each individual commit has
+been checked against the tier threshold at the moment of commitment. We therefore
+replace the soft CMDP constraints with hard, finite-sample valid runtime
+invariants using inductive conformal prediction
+\citep{vovk2005algorithmic, shafer2008tutorial, angelopoulos2023gentle}.
+
+Given a calibration set $\{(x_i, y_i)\}_{i=1}^{n_{\text{cal}}}$ drawn exchangeably
+from the same distribution as the test point, and a non-conformity score
+$s: \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$, the conformal prediction set
+at miscoverage level $\alpha$ is
+
+\begin{equation}
+    \widehat{C}_\alpha(x)
+    \;=\; \{ y \in \mathcal{Y} \, : \, s(x, y) \leq \widehat{q}_{1-\alpha}(\mathcal{S}_{\text{cal}}) \},
+    \label{eq:cp-set}
+\end{equation}
+
+where $\widehat{q}_{1-\alpha}$ is the empirical $(1-\alpha)$-quantile of the
+calibration scores $\mathcal{S}_{\text{cal}} = \{s(x_i, y_i)\}$. The marginal
+coverage guarantee
+$\mathbb{P}[y^* \in \widehat{C}_\alpha(x^*)] \geq 1-\alpha$ holds without
+distributional assumptions beyond exchangeability
+\citep{vovk2005algorithmic, angelopoulos2023gentle}. We instantiate four separate
+conformal predictors, one per shield layer, each with its own calibration set and
+non-conformity score. Together they define the shielded Q-MDP constraint set:
+
+\begin{definition}[Shielded Q-MDP admissible set]
+\label{def:shielded-set}
+At belief $h_t$ with tier threshold $\theta_{\mathrm{tier}}$, the admissible action
+set is
+\begin{equation}
+    \mathcal{A}_{\text{shield}}(h_t, \theta_{\mathrm{tier}})
+    \;=\;
+    \mathcal{A}_{(i)}(h_t) \cap \mathcal{A}_{(ii)}(h_t) \cap \mathcal{A}_{(iii)}(h_t)
+    \cap \mathcal{A}_{(iv)}(h_t),
+\end{equation}
+where each $\mathcal{A}_{(j)}$ is the admissible set under shield layer $j \in
+\{(i), (ii), (iii), (iv)\}$. If $\mathcal{A}_{\text{shield}} = \varnothing$ the
+controller executes a handback to the SMF holder rather than committing.
+\end{definition}
+
+\begin{remark}
+Because each shield layer is a conformal predictor with finite-sample marginal
+coverage $1-\alpha_j$, the intersection in \cref{def:shielded-set} enjoys a union
+bound: the probability of committing an action that violates any of the four
+layers is at most $\sum_j \alpha_j$. In our default configuration,
+$\alpha_{(i)} = \alpha_{(ii)} = 0.05$, $\alpha_{(iii)} = 0.01$,
+$\alpha_{(iv)} = 0.01$, giving a worst-case committed-violation rate of $12\%$.
+Tighter union bounds are available under common-calibration-set schemes but are
+left for a companion paper.
+\end{remark}
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+% =====================================================================
+
+The contribution sits at the intersection of four streams: safe reinforcement
+learning under constraints, conformal prediction for black-box uncertainty
+quantification, group-relative policy optimization for LLM-style inference-time
+search, and financial reinforcement learning with regulatory accountability.
+
+\subsection{Safe reinforcement learning}
+
+Safe RL under constraints is surveyed in \citet{garcia2015comprehensive}; the
+CMDP formulation dates to \citet{altman1999constrained}. Constrained Policy
+Optimization (CPO, \citealp{achiam2017constrained}) and Reward-Constrained Policy
+Optimization (RCPO, \citealp{tessler2018reward}) solve CMDPs by Lagrangian
+relaxation, interleaving policy improvement with constraint multiplier updates.
+Primal-dual approaches
+\citep{paternain2019constrained, stooke2020responsive} explicitly manage the dual
+variables but share with the Lagrangian family the limitation that constraint
+satisfaction is only guaranteed in expectation over trajectories, not for
+individual commit actions. Shielding approaches
+\citep{alshiekh2018safe, bastani2018verifiable} by contrast provide per-action
+guarantees but require an upfront symbolic safety specification that is not
+available in regulatory settings where the controlling rule may itself be
+retrieved at inference time.
+
+Risk-sensitive RL \citep{chow2017risk, ma2022conservative} optimises Conditional
+Value-at-Risk or variance-constrained objectives but typically parameterises risk
+as a single scalar; the four-layer shield used here allows multiple risk
+functionals (point score, lower bound, entropy, tail) to be enforced
+simultaneously with independent calibration sets.
+
+\subsection{Conformal prediction}
+
+The conformal prediction framework is developed in
+\citet{vovk2005algorithmic, shafer2008tutorial}; \citet{angelopoulos2023gentle}
+provides an accessible modern introduction. Split (inductive) conformal
+prediction \citep{papadopoulos2002inductive} achieves marginal coverage at
+inference cost linear in the calibration set. Conformalised Quantile Regression
+(CQR, \citealp{romano2019conformalized}) adapts conformal prediction to produce
+conditional prediction intervals via a quantile regression auxiliary; we use CQR
+as the implementation of the ``strictly stricter lower bound'' shield layer.
+Conformal prediction has been applied to deep learning calibration
+\citep{angelopoulos2020uncertainty, bates2021distributionfree} and to credit
+scoring and selective prediction broadly; we use it as a runtime safety
+invariant rather than for post-hoc calibration.
+
+\subsection{Group Relative Policy Optimization}
+
+GRPO \citep{shao2024deepseekmath} eliminates the critic network required by PPO
+\citep{schulman2017proximal} by estimating advantages relatively within a sampled
+group of candidate rollouts. GRPO has been adopted widely in LLM reasoning
+post-training \citep{yuan2024advancing, cui2024process} and in verifiable-reward
+settings where a programmatic reward can be evaluated per candidate without a
+learned value function. We repurpose GRPO as an inference-time champion-challenger
+sampler: candidates come from a mixture of a champion policy network and an
+ensemble of challenger architectures, and the group-relative advantage spread is
+used not as a training signal but as a Shannon-entropy handback trigger (see
+\cref{sec:grpo-rag,sec:shield}).
+
+\subsection{Differentiable shields and runtime invariants}
+
+Several works wrap neural policies in differentiable safety layers. Deep
+Deterministic Policy Gradient with safety filters
+\citep{dalal2018safe, pham2018optlayer} projects actions into a safe convex set
+at inference time. \citet{wabersich2021predictive} present a predictive safety
+filter rooted in robust model predictive control. These approaches guarantee
+safety relative to a known dynamical model; our setting differs in that the
+regulatory rule is retrieved at inference rather than compiled in, and the
+calibration guarantee is distributional rather than model-based.
+
+\subsection{Retrieval-augmented generation for policy conditioning}
+
+Retrieval-Augmented Generation \citep{lewis2020retrieval, guu2020realm,
+izacard2020leveraging} grounds model outputs in external text evidence. Dense
+retrievers using contrastively trained dual encoders
+\citep{karpukhin2020dense, xiong2021approximate} outperform classical BM25
+\citep{robertson2009bm25} on open-domain QA; hybrid BM25-dense fusion
+\citep{thakur2021beir} is routinely stronger than either alone. In our setting
+the retrieved corpus is a versioned set of regulatory clauses and SMF override
+logs rather than an open-domain web corpus; the dual-encoder embeddings are
+projected into the Q-MDP forward pass via cross attention
+\citep{vaswani2017attention} to condition the tier threshold on the retrieved
+rule.
+
+\subsection{Distributional reinforcement learning}
+
+The categorical C51 head \citep{bellemare2017distributional} and Quantile
+Regression DQN \citep{dabney2018distributional} replace a scalar Q-value with a
+return distribution, enabling native access to lower-tail estimates. Implicit
+Quantile Networks \citep{dabney2018implicit} generalise this to arbitrary
+sampled quantiles. We use QR-DQN with $N = 100$ quantiles to feed the shield's
+tail-risk CVaR layer directly from the policy head.
+
+\subsection{State-space and recurrent belief encoders}
+
+Belief tracking in POMDPs is traditionally handled by Gated Recurrent Unit
+\citep{chung2014empirical} or Long Short-Term Memory \citep{hochreiter1997long}
+encoders. Recent linear state-space models \citep{gu2022efficiently, gu2023mamba}
+offer competitive sequence modelling at near-linear cost in sequence length and
+with improved long-range credit assignment; we treat the choice between GRU and
+Mamba as an architectural swap point and ablate it in
+\cref{sec:ablations}.
+
+\subsection{Temporal convolutional feature extraction}
+
+Causal 1D temporal convolutions \citep{bai2018empirical, oord2016wavenet} extract
+local patterns from streaming data without the leakage of attention or
+bidirectional recurrence and without the vanishing-gradient issues of deep LSTMs
+at long horizons. We use dilated causal 1D-CNN layers as the first-stage feature
+extractor before the belief encoder.
+
+\subsection{Financial reinforcement learning and regulatory accountability}
+
+RL for finance has grown through portfolio management
+\citep{jiang2017deep, deng2017deep} and trading execution
+\citep{zhang2020deep, hambly2023recent}. Few of these works engage with named
+accountability under the Senior Manager Function regime
+\citep{smcrFinalRules} or with the PRA~SS1/23 model risk management expectations
+\citep{praSS123}. Model risk governance papers tend to be prose rather than
+architecture \citep{bcbs2013principles}; the architectural stance adopted here
+---- making the four-layer shield an unbypassable runtime invariant with
+cryptographic audit persistence ---- is to our knowledge the first in the
+financial RL deep learning literature.
+
+% =====================================================================
+\section{Neural Q-MDP Backbone}
+\label{sec:backbone}
+% =====================================================================
+
+The backbone processes a stream of high-frequency observations
+$(o_1, o_2, \ldots, o_t)$ into a belief estimate $h_t$ and a per-action return
+distribution $Z_\theta(h_t, a)$ suitable for downstream shielding. It has three
+stages: causal temporal feature extraction, recurrent or state-space belief
+tracking, and a distributional Q-head.
+
+\subsection{Causal 1D-CNN feature extractor}
+
+Observations are organised into a rolling window $\mathbf{O}_t \in
+\mathbb{R}^{L \times d_o}$ of the last $L$ time steps with feature dimension
+$d_o$. A stack of $K$ causal 1D convolutional layers with exponentially dilated
+filters \citep{oord2016wavenet} extracts local temporal motifs:
+
+\begin{equation}
+    \mathbf{X}_t^{(k)} \;=\;
+    \sigma \left( \mathrm{Conv1D}^{(k)}_{\text{causal}, \mathrm{dil}=2^{k-1}}
+    (\mathbf{X}_t^{(k-1)}) + \mathbf{X}_t^{(k-1)} \right),
+    \quad k = 1, \ldots, K,
+\end{equation}
+
+with $\mathbf{X}_t^{(0)} = \mathbf{O}_t$, residual connections, layer normalisation,
+and $\sigma = \mathrm{GELU}$. The causal mask ensures no future-timestep leakage.
+The output $\mathbf{X}_t^{(K)} \in \mathbb{R}^{L \times d_x}$ feeds the belief
+encoder.
+
+\subsection{Belief encoder}
+
+The belief encoder consumes the final-timestep CNN embedding
+$x_t = \mathbf{X}_t^{(K)}[-1] \in \mathbb{R}^{d_x}$ together with the previous
+hidden state $h_{t-1} \in \mathbb{R}^{d_h}$ and returns an updated belief
+state $h_t = f_\theta(h_{t-1}, x_t)$. We instantiate $f_\theta$ either as a Gated
+Recurrent Unit \citep{chung2014empirical} or as a Mamba selective state-space
+block \citep{gu2023mamba}; the two are architecturally interchangeable at this
+stage and are compared empirically in \cref{sec:ablations}. The hidden-state
+dimension $d_h$ is treated as a hyperparameter.
+
+\subsection{Distributional Q-head}
+
+The Q-head outputs a per-action quantile distribution. For a given belief $h_t$
+and action $a \in \mathcal{A}$, the head returns
+
+\begin{equation}
+    Z_\theta(h_t, a)
+    \;=\; (q_{\tau_1}(h_t, a), q_{\tau_2}(h_t, a), \ldots, q_{\tau_N}(h_t, a))
+    \in \mathbb{R}^N,
+\end{equation}
+
+with $\tau_i = (i - 0.5)/N$ for $i = 1, \ldots, N$ and $N = 100$. The expected
+return is $\widehat{Q}(h_t, a) = N^{-1} \sum_i q_{\tau_i}(h_t, a)$ and the
+Conditional Value-at-Risk at level $\beta$ is
+
+\begin{equation}
+    \mathrm{CVaR}_\beta(Z_\theta(h_t, a))
+    \;=\; \frac{1}{\lfloor \beta N \rfloor} \sum_{i \leq \beta N}
+    q_{\tau_i}(h_t, a).
+    \label{eq:cvar}
+\end{equation}
+
+\Cref{eq:cvar} feeds directly into the shield's tail-risk layer in
+\cref{sec:shield}. Training uses the quantile Huber loss of
+\citet{dabney2018distributional}.
+
+% =====================================================================
+\section{RAG-Grounded GRPO Inference}
+\label{sec:grpo-rag}
+% =====================================================================
+
+The backbone of \cref{sec:backbone} produces a belief and an action-return
+distribution but has no mechanism for conditioning on the specific regulatory
+rule that governs the current decision. We solve this with a two-stage inference
+procedure: a retrieval-and-cross-attention step that injects regulatory context
+into the forward pass, followed by a GRPO champion-challenger sampling step that
+detects policy-challenger disagreement.
+
+\subsection{Versioned regulatory vector store}
+
+The retrieval corpus $\mathcal{D}$ contains three strata: (a) PRA~SS1/23 regulatory
+clauses and related supervisory statements; (b) firm-internal model risk management
+policies, tiering matrices, and risk appetite statements; (c) historical Senior
+Manager Function override logs, each tagged with the triggering shield layer, the
+justification text, and the ex post outcome. Each document is section-identified
+under the schema
+\verb|source/document/version/section| so that the same rule at different dates
+indexes to different entries, matching the audit-level provenance required by
+PRA~SS1/23.
+
+\subsection{Hybrid retriever}
+
+Given the current belief $h_t$, we compute a query embedding $q_t = g_\phi(h_t)$
+via a projection head $g_\phi$ trained to map belief states into the retriever's
+embedding space. Retrieval uses a hybrid BM25 \citep{robertson2009bm25} and dense
+dual-encoder \citep{karpukhin2020dense} fusion: the top-$k_{\text{BM25}}$ BM25
+hits and top-$k_{\text{dense}}$ dense-retrieval hits are merged by reciprocal
+rank fusion \citep{cormack2009reciprocal} and truncated to $k$ passages
+$\{p_1, \ldots, p_k\}$ with embeddings $\{e_{p_1}, \ldots, e_{p_k}\}$.
+
+\subsection{Cross-attention conditioning}
+
+Rather than inject retrieved text into an LLM prompt and let the LLM decide, we
+project the retrieved embeddings into the Q-MDP forward pass by cross attention
+\citep{vaswani2017attention}:
+
+\begin{align}
+    c_t &\;=\; \mathrm{CrossAttn}\left( \mathrm{Query}=h_t,
+         \mathrm{Key}=\{e_{p_j}\}, \mathrm{Value}=\{e_{p_j}\} \right), \\
+    \theta_{\mathrm{tier}}(h_t) &\;=\; \mathrm{TierHead}(h_t, c_t),
+\end{align}
+
+where $\mathrm{TierHead}$ is a small MLP returning a tier threshold in
+$\{0.85, 0.75, 0.65, 0.50\}$ via a four-way softmax over the regulatory tier
+embeddings. $\theta_{\mathrm{tier}}$ then enters the shield (\cref{sec:shield}).
+
+\subsection{GRPO champion-challenger sampling}
+
+At commit time, given the belief $h_t$ and retrieval context $c_t$, we sample a
+group of $G$ candidate actions
+$\{a^{(1)}, a^{(2)}, \ldots, a^{(G)}\}$. The first $k_c$ candidates are drawn
+from the champion policy $\pi_\theta^{\text{champ}}(\cdot \mid h_t, c_t)$; the
+remaining $G - k_c$ are drawn from a diverse challenger ensemble: a
+Transformer-based policy, a conservative offline-RL CQL policy
+\citep{kumar2020conservative}, and a frozen prior-version model. Each candidate
+is scored under a composite reward functional:
+
+\begin{equation}
+    R^{(i)} \;=\; \widehat{Q}(h_t, a^{(i)})
+    \;-\; \lambda_{\text{conf}} \cdot C_{\text{conf}}^{(i)}
+    \;-\; \lambda_{\text{tail}} \cdot C_{\text{tail}}^{(i)},
+\end{equation}
+
+where $C_{\text{conf}}^{(i)}$ is the conformal non-conformity score and
+$C_{\text{tail}}^{(i)} = -\mathrm{CVaR}_{0.05}(Z_\theta(h_t, a^{(i)}))$. The
+group-relative advantage \citep{shao2024deepseekmath} is
+
+\begin{equation}
+    A^{(i)} \;=\;
+    \frac{R^{(i)} - \mathrm{mean}(\{R^{(1)}, \ldots, R^{(G)}\})}
+         {\mathrm{std}(\{R^{(1)}, \ldots, R^{(G)}\}) + \epsilon}.
+    \label{eq:grpo-advantage}
+\end{equation}
+
+If the champion's best candidate $a^{\text{champ}}$ has an advantage
+$A^{\text{champ}}$ that diverges significantly from the challenger consensus (we
+use $|A^{\text{champ}} - \mathrm{median}(A^{\text{chall}})| > \tau_A$), the
+Shannon entropy of the action distribution over the group spikes and the shield's
+entropy-handback layer triggers (\cref{sec:shield}).
+
+% =====================================================================
+\section{Differentiable Conformal Shield}
+\label{sec:shield}
+% =====================================================================
+
+The shield is implemented as a deterministic layer between the policy head and
+the execution API. All calibration quantiles and tier thresholds are
+non-trainable at runtime; weight updates during continual learning go to
+upstream components (CNN, GRU/Mamba, Q-head), never to the shield.
+
+\subsection{Layer (i) --- Conformal point score}
+\label{sec:shield-i}
+
+Wrap the policy logits in an Inductive Conformal Predictor calibrated on a
+hold-out validation set. For a candidate action $a$ at belief $h_t$ with
+estimated probability $\widehat{P}(a \mid h_t)$ from the policy head, the
+non-conformity score is $s_{(i)}(h_t, a) = 1 - \widehat{P}(a \mid h_t)$.
+Admissibility requires $s_{(i)}(h_t, a) \leq \widehat{q}^{(i)}_{1-\alpha_{(i)}}$.
+
+\subsection{Layer (ii) --- Strictly stricter lower bound}
+\label{sec:shield-ii}
+
+Use Conformalised Quantile Regression
+\citep{romano2019conformalized} to produce a lower confidence bound
+$\underline{P}(a \mid h_t)$ that satisfies
+$\mathbb{P}[\underline{P}(a^* \mid h_t) \leq P^*(a^* \mid h_t)] \geq 1 -
+\alpha_{(ii)}$. Admissibility requires
+$\underline{P}(a \mid h_t) \geq \theta_{\mathrm{tier}}(h_t)$, with the tier
+threshold supplied by the cross-attention conditioning of \cref{sec:grpo-rag}.
+This is the layer that implements conservatism in use: it penalises actions
+whose epistemic uncertainty is high even if the point estimate is adequate.
+
+\subsection{Layer (iii) --- Shannon-entropy handback}
+\label{sec:shield-iii}
+
+Compute the Shannon entropy over the champion-challenger action distribution
+sampled under GRPO:
+
+\begin{equation}
+    H(A \mid h_t)
+    \;=\; - \sum_{a' \in \{a^{(1)}, \ldots, a^{(G)}\}} \widehat{P}_G(a' \mid h_t)
+    \log \widehat{P}_G(a' \mid h_t),
+\end{equation}
+
+where $\widehat{P}_G$ is the empirical frequency over the group. If
+$H(A \mid h_t) > \tau_{\text{ent}}(\theta_{\mathrm{tier}})$ the shield
+triggers a handback: execution freezes and the controller routes the state
+tensor, the retrieved regulatory passage, and the champion-challenger
+disagreement summary to the SMF holder for a human-in-the-loop decision.
+$\tau_{\text{ent}}$ is tier-specific and non-trainable at runtime.
+
+\subsection{Layer (iv) --- Tail-risk quantile floor}
+\label{sec:shield-iv}
+
+Query the lower quantiles of the QR-DQN distributional head
+(\cref{sec:backbone}) and compute the CVaR at level $\beta = 0.05$ via
+\cref{eq:cvar}. Admissibility requires
+$\mathrm{CVaR}_\beta(Z_\theta(h_t, a)) \geq -\mathrm{Limit}_{\mathrm{tier}}$
+with $\mathrm{Limit}_{\mathrm{tier}}$ the materiality-specific loss limit
+from the firm's risk appetite statement, retrieved via \cref{sec:grpo-rag}.
+This is the layer that protects solvency and conduct outcomes against
+catastrophic tails.
+
+\subsection{Composite admissibility}
+
+The composite admissible set from \cref{def:shielded-set} is the intersection
+of the four per-layer admissible sets. If the intersection is non-empty, the
+controller commits the action with the highest expected return among
+admissible candidates. If the intersection is empty, the controller executes
+the handback procedure of layer (iii) regardless of whether the entropy
+trigger fired directly, treating an empty admissible set as itself a signal
+of unresolvable ambiguity.
+
+% =====================================================================
+\section{Runtime Audit Loop}
+\label{sec:audit}
+% =====================================================================
+
+Every commit action, whether a model-decided commit or an SMF-overridden
+commit after a handback, writes an append-only audit record binding together
+the exact state and model version that produced the decision.
+
+\begin{definition}[Commit audit digest]
+For a commit at time $t$ the digest is
+\begin{equation}
+    \mathrm{Digest}_t
+    \;=\; \mathrm{SHA\text{-}256}\left( h_t \,\|\, w_\theta \,\|\,
+    \text{SMF\_ID} \,\|\, \text{Justification} \,\|\, t \right),
+\end{equation}
+where $h_t$ is the belief tensor (serialised to a canonical byte representation),
+$w_\theta$ is the SHA-256 hash of the full model-weights artefact,
+$\text{SMF\_ID}$ is the Senior Manager Function holder's registered identifier,
+$\text{Justification}$ is the free-text justification entered at commit time,
+and $\|$ denotes byte-string concatenation.
+\end{definition}
+
+The digest is appended to a write-once-read-many audit log. In the SMF
+handback path the digest also records the triggered shield layer, the
+retrieved regulatory passage, the challenger-consensus summary, and the
+override justification. Because SHA-256 is collision-resistant
+\citep{nist2015fips}, retrospective tampering with any element of the record
+becomes cryptographically detectable without external blockchain
+infrastructure.
+
+\begin{remark}
+We deliberately avoid distributed-ledger constructions in favour of a locally
+cryptographically bound record. The regulatory question is whether a specific
+firm can reconstruct the decision-time state and model given the record, not
+whether an adversarial third party can. A SHA-256 digest with an append-only
+file store supervised by the firm's audit function suffices for the former.
+\end{remark}
+
+% =====================================================================
+\section{Experiments (Planned Protocol)}
+\label{sec:experiments}
+% =====================================================================
+
+This section states the planned empirical protocol; the companion experimental
+study will ship the numerical results.
+
+\subsection{Datasets and tasks}
+
+Two financial decision datasets anchor the empirical evaluation, both of which
+have been adopted as the empirical anchor of the framework paper
+\citep{authorPriorFramework} to allow a direct implementation-vs-framework
+comparison:
+
+\begin{description}
+    \item[BUSN9860] a UK corporate distress panel with $3.2\%$ positive class
+    prevalence, three temporal regimes, and the operating threshold mandated at
+    $0.5$ under SS1/23 Principle~3 conservatism;
+    \item[Polish Companies Bankruptcy] the standard five-year distress panel
+    with annual regime splits.
+\end{description}
+
+Each sample is treated as a decision point: the controller must either
+\textsc{commit} a distress prediction, \textsc{handback} to the SMF holder, or
+abstain. Rewards combine the profit-and-loss outcome of correct commits with
+regulatory penalty costs for incorrect commits and holding costs for abstentions.
+
+\subsection{Baselines}
+
+\begin{enumerate}
+    \item \textbf{Vanilla DQN} with a feedforward Q-head \citep{mnih2015human}.
+    \item \textbf{QR-DQN} without the shield \citep{dabney2018distributional}.
+    \item \textbf{Safe Policy Optimization} family: CPO
+    \citep{achiam2017constrained} and Lagrangian-TRPO.
+    \item \textbf{Projection-based safety filter}
+    \citep{dalal2018safe, pham2018optlayer} on top of a vanilla DQN.
+    \item \textbf{Ensemble disagreement} without the cross-attention retrieval.
+\end{enumerate}
+
+\subsection{Metrics}
+
+\begin{description}
+    \item[Return and PnL] standard episodic return and realised PnL per epoch;
+    \item[Shield-fire rate] per-layer shield trigger rate and composite
+    handback rate;
+    \item[Coverage and conditional coverage] marginal and
+    conditional (by tier) coverage of each conformal layer;
+    \item[Robustness] distribution-shift tests across temporal regimes and
+    across datasets;
+    \item[Regulatory verdicts] CHAMPION\_WINS / INCONCLUSIVE / CHALLENGER\_WINS
+    paired-bootstrap verdict following the framework paper's statistical
+    semantics.
+\end{description}
+
+\subsection{Compute envelope}
+
+The neural controller is sized to fit a single consumer GPU (Alienware RTX
+GeForce 5050, 8 GB VRAM) with QLoRA-equivalent parameter-efficient adaptation
+of the Q-head during continual learning; full-scale runs for ablations use a
+single rented L40S (48 GB VRAM).
+
+% =====================================================================
+\section{Ablations (Planned Protocol)}
+\label{sec:ablations}
+% =====================================================================
+
+The ablation suite isolates the contribution of each architectural choice.
+
+\begin{enumerate}
+    \item \textbf{Per-shield-layer ablation.} Remove each of layers (i)-(iv) in
+    turn and measure the change in realised regulatory loss and commit rate.
+    \item \textbf{Challenger count.} Vary $G \in \{4, 8, 16, 32\}$ and the
+    champion/challenger mix $k_c / (G - k_c)$.
+    \item \textbf{Belief encoder.} Compare GRU, LSTM, and Mamba at matched
+    hidden dimension and matched FLOP budget.
+    \item \textbf{Retrieval depth.} Vary $k_{\text{BM25}} \in \{5, 10, 20\}$
+    and $k_{\text{dense}} \in \{5, 10, 20\}$ and the dense retriever backbone.
+    \item \textbf{Calibration-set size.} Vary $n_{\text{cal}} \in \{250, 500,
+    1000, 2500\}$ and measure the marginal coverage deviation.
+    \item \textbf{Quantile resolution.} Vary $N \in \{50, 100, 200\}$ and
+    measure the CVaR estimator's variance.
+    \item \textbf{Tier-threshold sensitivity.} Vary $\theta_{\mathrm{tier}}$
+    away from the SS1/23-mandated $\{0.85, 0.75, 0.65, 0.50\}$ and trace the
+    frontier of commit rate versus regulatory loss.
+\end{enumerate}
+
+Each ablation is scored on the five metric families of
+\cref{sec:experiments}, with paired-bootstrap verdicts summarised per
+ablation axis.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+% =====================================================================
+
+\subsection{PRA SS1/23 proportionality mapping}
+
+The four tier thresholds $\{0.85, 0.75, 0.65, 0.50\}$ correspond, in the firm's
+model risk management policy, to CRITICAL / MATERIAL / MODERATE / IMMATERIAL
+materiality classes. Lower thresholds admit more commits; higher thresholds
+cause more handbacks. The neural implementation does not change the mapping:
+the same tier remains attached to the same regulatory decision class regardless
+of whether the policy is a tabular linear classifier (framework paper) or the
+neural Q-MDP architecture of this paper. What the neural implementation does
+change is the mechanism by which the tier is dynamically conditioned on the
+retrieved rule, which the tabular treatment could only encode as a pre-registered
+lookup.
+
+\subsection{Why keep the shield non-trainable at runtime}
+
+A learned shield whose own parameters can be updated during continual learning
+would itself fall under PRA~SS1/23's model risk scope, creating a model-risk
+regress: the shield is a model, the shield's calibration quantiles are
+parameters, the policy's decisions are therefore gated by trainable parameters
+that themselves require validation gates. Keeping the shield's calibration
+quantiles and tier thresholds frozen at runtime cleanly severs this regress:
+the shield is a deterministic runtime invariant updated only by the firm's
+formal model validation function, through the usual approval workflow.
+
+\subsection{Why cross-attention, not prompted LLMs}
+
+A tempting alternative is to let an LLM read the retrieved regulatory passage
+and produce the tier threshold in natural language. Two features disqualify
+this: (a) LLM hallucination on regulatory text is empirically non-zero
+\citep{dahl2024hallucinating, magesh2024hallucination} and would be a direct
+model-risk failure; (b) the natural-language layer would itself be a
+black-box model subject to SS1/23's governance scope. Cross-attention into a
+small typed TierHead MLP preserves the retrieval signal while keeping the
+threshold-selection surface auditable.
+
+\subsection{Limitations}
+
+The marginal coverage guarantee of inductive conformal prediction holds only
+under exchangeability; distribution shift between calibration and deployment
+is not addressed by the shield as described. Adaptive conformal prediction
+\citep{gibbs2021adaptive} offers one route; weighted conformal prediction
+\citep{tibshirani2019conformal} another. We treat drift-aware conformal
+shielding as a companion direction. A second limitation: the audit SHA-256
+digest requires the firm to retain the model-weights artefact in a tamper-evident
+store; off-site external verifiability is not provided by the construction
+alone.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+
+We have presented a deep learning implementation of a four-layer shielded Q-MDP
+controller. The architecture pairs a causal 1D-CNN feature extractor with a
+GRU or Mamba belief encoder and a QR-DQN distributional head; conditions the
+policy on retrieved regulatory text via a hybrid BM25-dense retriever and cross
+attention; samples a group of champion-challenger candidate actions at
+inference time using GRPO and detects disagreement via group-relative
+advantage spread; and gates every commit through four non-trainable runtime
+conformal shield layers (point score, strictly stricter lower bound,
+Shannon-entropy handback, tail-risk CVaR floor), with a SHA-256 commit digest
+binding the state, model, SMF holder, and justification into an
+append-only audit record. The formal construction establishes a composite
+admissibility set over the four shield layers with a union-bound violation rate
+and a definite handback procedure for the empty-intersection case. Empirical
+and ablation protocols for the companion study are specified. The architecture
+closes the implementation gap between the framework paper and the practical
+requirements of model risk management under PRA~SS1/23 by making the shield an
+unbypassable runtime invariant inside a modern deep learning stack.
+
+% =====================================================================
+\section*{Acknowledgements}
+% =====================================================================
+
+The author thanks Mr Khawar Naveed Bhatti (Kent Business School) for supervising
+the MSc dissertation (2023) from which the empirical anchor is drawn.
+
+% =====================================================================
+\bibliographystyle{elsarticle-num}
+\bibliography{neural_shielded_qmdp_nn}
+
+\end{document}
