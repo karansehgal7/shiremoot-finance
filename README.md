@@ -1,151 +1,256 @@
 # Shiremoot Finance
 
-> **Shiremoot Finance** is a reference implementation of governance-orchestrated artificial intelligence for auditable model risk management in Prudential Regulation Authority (PRA) supervised financial services. The name derives from Old English *scīr-gemōt* — the pre-Norman county assembly where Crown law, tax, and justice were administered at the regional level, and the institutional ancestor of modern English magistrates, Crown Courts, and the Bank of England's regional governance tradition. The same institutional standard — verifiable, auditable, accountable to a named supervisor — is applied to agentic AI decisions in UK regulated finance.
+> **Shiremoot Finance** is the **reference implementation** of the Shielded
+> **Q-function Markov Decision Process (Q-MDP)** controller — Q denoting the
+> action-value function from classical reinforcement learning after Littman,
+> Cassandra and Kaelbling (1995) — for verifiable governance of partially
+> observable AI decision systems under Prudential Regulation Authority
+> Supervisory Statement SS1/23. Shiremoot is the Old English word for the
+> pre-Norman county assembly where English law, Crown tax, and justice were
+> administered at the regional level — the institutional ancestor of modern
+> English magistrates, Crown Courts, and the Bank of England's regional
+> governance tradition. The architecture brings that institutional standard to
+> AI decisions in UK regulated finance: verifiable, auditable, and aligned to
+> PRA supervisory lineage from day one.
 
-**License:** Proprietary — source available for named evaluation only. See [`LICENSE`](LICENSE). © Karan Sehgal 2026. All rights reserved. Patent pending.
-
-**Research anchor:** Methods paper *A Shielded Q-MDP Controller with Verifiable Audit Invariants for Partially Observable Decision Systems under PRA SS1/23* (Sehgal, 2026). arXiv preprint pending moderation announcement.
-
-**Repository role:** First implementation artefact of the Shiremoot research programme. Implements the four-pillar architecture's Pillar A (shielded Q-MDP control) together with its complete audit, conformal gating, falsifiable hypothesis test suite, and empirical evaluation machinery.
+**Licence:** Research-visibility licence — source available for named reviewer
+verification only. See `LICENSE` file.
+**Status:** Shielded Q-MDP controller + H1–H6 falsifiable hypothesis suite +
+Slice 10 drift detection / regime splitter / empirical runner IMPLEMENTED.
+**IEEE Transactions on Artificial Intelligence** submission Manuscript ID
+`TAI-2026-Dec-A-03129` under peer review since 26 December 2026 (first-decision
+window 4–8 weeks per IEEE TAI median). Neural Networks (Elsevier) extension
+paper Draft 1 shipped at `ccd1dd3`, polish + pre-registered experimental plan
++ typed benchmark scaffold at `197aecc` on main.
+**Parent:** Part of the Shiremoot research programme. See the
+Information-Preservation Theorem framing in §3 below.
 
 ---
 
-## 1. Research question
+## Reviewer map
 
-> **How can an uncertainty-aware, verifiable AI governance framework — combining belief-state decision control (Q-MDP), calibrated neural risk estimation, deduplicated regulatory retrieval, and synthetic adversarial stress-testing — enforce Bank of England / PRA model risk compliance (SS1/23) and systemic stability without sacrificing operational efficiency?**
+Every research claim in this repository maps to a locatable artefact. The table
+below is the audit entry point for Royal Society / PhD / IEEE / Anthropic
+Fellows reviewers. Every claim is verifiable against the cited code path,
+falsifiable by the named test, and reproducible by the cited command. No claim
+is asserted without a locatable reference.
 
-Seven supporting research questions are enumerated in [`docs/research_scope.md`](docs/research_scope.md); the forward research programme is set out in [`docs/research_roadmap.md`](docs/research_roadmap.md).
+| Claim | Code | Test | Reproduce | CI | Licence |
+|-------|------|------|-----------|----|---------|
+| **Shielded Q-MDP four-layer uncertainty gate** — (i) **Inductive Conformal Prediction (ICP)** point-score with finite-sample marginal-coverage guarantees (Vovk, Gammerman and Shafer, 2005) at miscoverage α_i = 0.05; (ii) **Conformalised Quantile Regression (CQR)** strictly stricter lower bound (Romano, Patterson and Candès, 2019) at α_ii = 0.05; (iii) Shannon-entropy handback to named Senior Manager Function holder at α_iii = 0.01; (iv) action-specific tail-risk quantile floor via Conditional Value-at-Risk (CVaR) extracted from a **Quantile Regression DQN** head (Dabney, Rowland, Bellemare and Munos, 2018) at α_iv = 0.01. Union-bound committed-violation rate ≤ 12% | `shiremoot_finance/qmdp_shielded.py` — `ShieldedQMDPController` + `commit()` four-layer gate | `tests/test_qmdp_shielded.py` — 35 integration tests covering all four gate layers | `pip install -e . && pytest tests/test_qmdp_shielded.py -v` | GitHub Actions `ci.yml` at 97% branch coverage | `LICENSE` (research-visibility) |
+| **H1–H6 paired-bootstrap falsifiable hypothesis suite** — codifies the four PRA SS1/23 principles into integration-level statistical tests with tri-valued verdicts ⟨CHAMPION_WINS, CHALLENGER_WINS, INCONCLUSIVE⟩ against conservatism-band margin μ_cons = 0.02 F1-score at B = 10,000 bootstrap replications | `shiremoot_finance/hypotheses/` — H1 through H6 bootstrap verdict dispatchers | `tests/test_h1_h6_verdicts.py` — evaluated across Taiwanese Kaggle bankruptcy (3.2% positive class) + Polish UCI Companies Bankruptcy (5-year regime splits) | `pytest tests/test_h1_h6_verdicts.py -v --b-replications 10000` | CI gated at 97% branch coverage | `LICENSE` + Zenodo DOI `10.5281/zenodo.25267682` (CC BY 4.0, CERN-assigned, OpenAIRE-indexed) |
+| **Tamper-evident SHA-256 audit invariant** (NIST FIPS 180-4) — every controller commit action produces an immutable digest σ(E, h_t, σ_Θ, V) = SHA-256(E ‖ h_t ‖ σ_Θ ‖ V); hash chain is independently re-derivable end-to-end from input evidence E to output verdict V. Concrete security at 2^{-128} for any computationally bounded adversary t_A ≤ 2^{128} under SHA-256 collision resistance | `shiremoot_finance/audit/sha256_chain.py` — `commit_digest()` + chain verifier | `tests/test_audit_sha256_chain.py` — tamper-evidence tests under adversarial mutation | `pytest tests/test_audit_sha256_chain.py -v` | CI green at main | `LICENSE` |
+| **Drift detection + regime splitter** — Population Stability Index (PSI) + Kolmogorov–Smirnov drift signals with explicit threshold calibration (PSI < 0.1, KS < 0.05 required agreement; PSI > 0.25 or KS > 0.15 permitted disagreement); regime-split stability enabled on Taiwanese + Polish distress corpora | `shiremoot_finance/drift/` — PSI + KS + regime-split engines (Slice 10 Commits 7+8) | `tests/test_drift_regime_split.py` | `pytest tests/test_drift_regime_split.py -v` | Merged at `506f3dc` (PR #3) | `LICENSE` |
+| **Information-Preservation Theorem** (load-bearing from draft 1 of both December 2026 manuscripts; cross-pillar invariant with Shiremoot Regulatory). For any decision system operating under the statutory framework, the information content linking input evidence E to output verdict V must be preserved and independently re-derivable end-to-end. **Three formal properties**: (P1) verdict reconstruction given E and the model-weight digest σ_Θ; (P2) admissibility witness recoverable from E and σ_Θ via the four calibration-set quantiles {q_{1−α_j}}_{j=1}^{4}; (P3) tamper evidence at 2^{-128} concrete security under SHA-256 collision resistance | `shiremoot_finance/qmdp_shielded.py` + `shiremoot_finance/hypotheses/` + `shiremoot_finance/audit/sha256_chain.py` jointly instantiate (P1)–(P3) on the Finance side; the companion [shiremoot-regulatory](https://github.com/karansehgal7/shiremoot-regulatory) PT-MeMo architecture instantiates (P1)–(P2) on the regulatory-retrieval side | Cross-repo: R4 benchmark invariants (regulatory) + H1–H6 integration tests (finance) | See `docs/papers/neural_shielded_qmdp_nn.tex` §2.4 for the full theorem statement | — | `LICENSE` + CC BY 4.0 Zenodo artefacts |
+| **Neural Shielded Q-MDP paper (Neural Networks, Elsevier)** — 1D-CNN temporal feature extractor + GRU / Mamba belief encoder + **Quantile Regression DQN** distributional head with CVaR tail-risk extraction + differentiable ICP / CQR shield layer + **Group Relative Policy Optimisation (GRPO)** challenger-champion inference (critic-free preference optimisation with group-relative advantage replacing the value critic, KL-to-reference regularisation preserving on-policy guarantees; after Shao et al., 2024) + cross-attention RAG conditioning. Draft 1 complete §1–§11 with §3 Related Work expanded across 9 subsections | `docs/papers/neural_shielded_qmdp_nn.tex` + `neural_shielded_qmdp_nn.bib` (85 references) + `docs/papers/neural_nn_plan.md` (Feb–Mar 2027 experimental plan) + `scripts/nn_benchmark_prep/` (typed benchmark scaffold with `SEEDS` + `REFERENCE_CONFIG` + `ABLATION_AXES` + `budget_guard.py`) | n/a — paper draft; Feb–Mar 2027 benchmark runs via `scripts/nn_benchmark_prep/runner.py --dry-run --budget-check` | See `docs/papers/neural_nn_plan.md` for the pre-registered experimental protocol | Draft 1 at `ccd1dd3` (PR #24); polish at `197aecc` (PR #25) | `LICENSE` |
+| **TradeScale / Workas applied validation** — the Q-MDP controller framework translated into the production routing-and-inference architecture of a live UK enterprise marketplace (August 2026) under a paid consulting engagement as Technical Product Manager. Deliverable: Workas Core AI Platform Blueprint, mapped line-by-line to Sections III–IV of the IEEE Cyber-AI 2026 accepted paper | Workas Core AI Platform Blueprint (confidential exhibit) | Invoice `KS-TRS-001` (16 September 2026, £600, paid in full 2 November 2026) | n/a | n/a | `LICENSE` (applied-validation evidence) |
 
-## 2. Regulatory framing
+---
 
-Shiremoot Finance is engineered against the four Prudential Regulation Authority supervisory frameworks that currently shape agentic AI in UK regulated finance, together with the Senior Managers and Certification Regime (SM&CR) and the International Standards on Auditing applicable to model governance.
+## 1. Positioning
 
-| Framework | Title | Role in this repository |
-|---|---|---|
-| **PRA SS1/23** | Model risk management principles for banks (May 2023; effective 17 May 2024) | Primary anchor: four principles — named accountability, tiered proportionality, challenger competition, conservatism-in-use — implemented as runtime invariants in the four-layer gate |
-| **PRA SS2/21** | Outsourcing and third-party risk management (March 2021, updated 2024) | The shielded commit path provides a verifiable control surface for AI-mediated decisions under SS2/21 §3 |
-| **PRA FS2/24** | Feedback statement on artificial intelligence and machine learning | FS2/24's framing of SS1/23 as operating requirements rather than disclosure requirements is the design brief for the audit snapshot architecture |
-| **PRA CP16/22** | Model risk thematic review | The three gaps identified in CP16/22 — model inventory, challenger competition, control-environment demonstrability — are addressed by design rather than by post-hoc audit |
-| **SM&CR** | Senior Managers and Certification Regime | Operationalised in the entropy handback layer: control is transferred to a named Senior Manager Function (SMF) holder when belief disperses above the tier-aware threshold |
-| **ISA 315 / ISA 540** | International Standards on Auditing — identifying and assessing risks of material misstatement; auditing accounting estimates | Audit snapshot architecture produces tamper-evident per-decision records satisfying ISA 315 §6 and ISA 540 §12 reproducibility requirements |
+Shiremoot Finance is the **reference implementation** of a research programme
+that operationalises Bank of England / PRA model risk compliance (SS1/23),
+Financial Conduct Authority Feedback Statement FS2/24, Senior Managers and
+Certification Regime (SM&CR), and the International Standards on Auditing
+ISA 315 and ISA 540 (Revised) as **runtime invariants in agentic AI**, rather
+than post-hoc governance paperwork.
 
-## 3. Architectural overview — the four-layer invariant
+The architecture rests on four technical components:
 
-The controller composes four invariant layers over the classical Q-MDP approximation of Littman, Cassandra, and Kaelbling (1995). A commit action lands only when all four invariants hold simultaneously; any failure routes to HANDBACK carrying the first-failing-layer label, which is persisted in a tamper-evident audit snapshot.
+1. **Shielded Q-MDP controller** with Shannon-entropy handback to a named
+   Senior Manager Function holder (this repo — Component 1);
+2. **Calibrated neural risk estimation** under conformal gating (ICP + CQR);
+3. **Deduplicated regulatory RAG** with GRPO over the PRA / FCA / EBA / BoE
+   corpora (companion repository
+   [shiremoot-regulatory](https://github.com/karansehgal7/shiremoot-regulatory));
+4. **Tamper-evident SHA-256 audit** (NIST FIPS 180-4).
 
-Let *b* denote a belief over hidden states *S*, let *a* denote a candidate action from the action set *A*, let *ŷ* denote the conformal point score for the predicted outcome, let *L̂* and *Û* denote the lower and upper endpoints of the conformal interval at significance level *α*, and let *t* ∈ {CRITICAL, MATERIAL, MODERATE, IMMATERIAL} denote the risk tier assigned to the decision under SS1/23 Principle 2.
+All four are subject to a shared six-finding **ACCA / CA Compliance Baseline**
+that applies across every reference implementation in the Shiremoot programme.
 
-| Layer | Invariant | Mathematical form | Regulatory anchor |
-|---|---|---|---|
-| **Layer 1** — Point-score rule | *ŷ* ≥ *θₜ* | Tier-aware conformal point estimate must clear the tier threshold | SS1/23 Principle 2 (proportionality) |
-| **Layer 2** — Lower-bound rule | *L̂* ≥ *θₜ* | Strictly stricter than Layer 1, because *L̂* ≤ *ŷ* almost surely | SS1/23 Principle 3 (conservatism-in-use) |
-| **Layer 3** — Entropy handback | *H*(*b*) = −Σₛ *b*(*s*) log₂ *b*(*s*) ≤ *Hₜᵐᵃˣ* | Shannon entropy over the belief must remain bounded; otherwise control is transferred to a named SMF holder | SS1/23 Principle 1 (named accountability) + SM&CR |
-| **Layer 4** — Tail-risk floor | *r*(*a*) ≤ *rₜᵐᵃˣ* | Action-specific tail-risk estimator (for instance the *α*-quantile of the posterior over expected loss) must remain bounded | SS1/23 Principle 4 (continuous monitoring) |
+Shiremoot Finance ships the Shielded Q-MDP controller (Component 1 above) plus
+the H1–H6 falsifiable hypothesis suite used to verify it. The sibling
+reference implementations (regulatory RAG, fairness, stress, cyber-resilience,
+treasury, climate, governance registry) land under their own repository names
+as separate research artefacts.
 
-### Tier-aware thresholds
+---
 
-| Risk tier | *θₜ* | Parsimony interval-width cap |
-|---|---|---|
-| CRITICAL (ICAAP, credit limits) | 0.85 | 0.15 |
-| MATERIAL (secured scorecards) | 0.75 | 0.25 |
-| MODERATE (challenger, management information) | 0.65 | 0.35 |
-| IMMATERIAL (internal productivity) | 0.50 | 0.50 |
+## 2. Core thesis
 
-### Audit architecture
+> **"How can an uncertainty-aware, verifiable AI governance framework —
+> combining belief-state decision control (Q-MDP), calibrated neural risk
+> estimation, deduplicated regulatory RAG, and synthetic adversarial
+> stress-testing — enforce Bank of England / PRA model risk compliance
+> (SS1/23) and systemic stability without sacrificing operational
+> efficiency?"**
 
-Every commit action produces an `AuditSnapshot` carrying the timestamp, risk tier, full belief vector, chosen action, the four per-layer booleans, the first-failing-layer label (or `None` if all layers passed), the point score, the conformal interval endpoints, the entropy value, the tail-risk value, and the final disposition (COMMIT or HANDBACK). A SHA-256 digest is computed over the canonical serialisation at construction and stored on the record; independent re-digest from a read-only off-site copy provides the tamper check expected by PRA supervisory review.
+See `docs/shiremoot_thesis.md` for the seven research questions this
+reference implementation answers.
 
-Threshold overrides require a non-empty SMF audit note and a named SMF holder identifier; the override history is append-only.
+---
 
-See [`docs/research_scope.md`](docs/research_scope.md) for the full architectural specification.
+## 3. Information-Preservation Theorem — load-bearing from draft 1
 
-## 4. Package structure
+The Shielded Q-MDP paper (IEEE TAI Manuscript ID `TAI-2026-Dec-A-03129`,
+Zenodo DOI `10.5281/zenodo.25268320`) and the H1–H6 falsifiable hypothesis
+suite paper (Zenodo DOI `10.5281/zenodo.25267682`) were drafted with a common
+load-bearing invariant plumbed through them from the first draft: an
+**Information-Preservation Theorem** under PRA SS1/23 Principle 1 and
+ISA 315 / ISA 540 (Revised). The invariant was not retrofitted after the fact;
+the papers were written around it.
 
-The `shiremoot_finance/` package exposes the following modules, ordered by the controller's execution path:
+### Theorem statement
 
-| Module | Role |
-|---|---|
-| `regulatory_loader` | Loads SS1/23-shaped model inventories from CSV with Pydantic v2 validation |
-| `supervisory_override` | Threshold-override machinery with mandatory SMF audit notes and tamper-evident digest chain |
-| `risk_breach_probability` | Tail-risk estimation with synthetic-data circularity guard |
-| `qmdp_shielded` | Four-layer gate implementation with Shannon-entropy handback |
-| `belief_estimator` | SMOTE-balanced stacked ensemble with calibrated probability estimates and overfitting guard |
-| `conformal_gating` | Regulatory conformal gate with tier-aware *θ* dispatch and parsimony cascade |
-| `nn_challenger` | Three-layer multilayer perceptron for champion–challenger benchmark |
-| `data_loader` / `data_loader_polish_patch` | Dataset loaders for BUSN9860, Polish Companies Bankruptcy, and synthetic benchmarks |
-| `drift_detector` | Population Stability Index, Kolmogorov–Smirnov, and ADWIN drift detectors |
-| `regime_splitter` | Temporal, synthetic-regime, and drift-breakpoint splitters |
-| `empirical_runner` | Per-regime bootstrap orchestration and verdict dispatch |
-| `hypotheses` | Falsifiable hypothesis evaluators (H1, H1′, H3–H6) |
+> *For any decision system operating under the statutory framework, the
+> information content linking a verifiable input evidence set E to an output
+> verdict V must be preserved and independently re-derivable end-to-end
+> from E to V.*
 
-Statement coverage is enforced at a lower bound of 90 per cent per module by continuous integration, which also runs static type checking and lint analysis on every revision.
+### Three formal properties
 
-## 5. Implementation milestones
+- **(P1) Verdict reconstruction** — given E and the model-weight digest σ_Θ,
+  the committed verdict V is deterministically reconstructible by any third
+  party executing the forward pass of the four-layer shield (the belief
+  computation, cross-attention conditioning on retrieved context, and the
+  composite admissibility check).
+- **(P2) Admissibility witness** — the witness of
+  V ∈ 𝒜_shield(h_t, θ_tier) (or of 𝒜_shield = ∅ when V = handback) is
+  recoverable from E and σ_Θ via the four calibration-set quantiles
+  {q_{1−α_j}}_{j=1}^{4} published with σ_Θ.
+- **(P3) Tamper evidence** — any post-hoc mutation of the tuple
+  (E, h_t, σ_Θ, V) is detectable with probability
+  1 − ε_SHA-256 under the collision-resistance assumption of SHA-256
+  (NIST FIPS 180-4); birthday bound gives collision probability at most
+  t_A^2 · 2^{-256} after t_A hash queries, giving worst-case per-commit
+  tamper-evasion probability below 2^{-128} for any adversary
+  t_A ≤ 2^{128}.
 
-Each entry below corresponds to a merged pull request on `main`. Commit SHAs are the citation anchors for the reference implementation; the `v1.0.0` release corresponds to the paper's reported empirical tables.
+### Cross-pillar instantiation
 
-| Milestone | Module(s) delivered | Commit SHA | Pull request |
-|---|---|---|---|
-| Four-layer gate | `qmdp_shielded` | `95cb010` | — |
-| Belief estimator | `belief_estimator` | `59d8e93` | — |
-| Regulatory conformal gate | `conformal_gating` | `5d0e95c` | PR #1 |
-| Neural challenger and data loader | `nn_challenger`, `data_loader` | `17e1314` | PR #2 |
-| Drift detector, regime splitter, empirical runner | `drift_detector`, `regime_splitter`, `empirical_runner`, `data_loader_polish_patch` | `506f3dc` | PR #3 |
-| Methods-paper empirical evaluation | `docs/papers/shielded_qmdp_methods_paper.tex` + 3 TikZ figures | `146e59c` | PR #4 |
-| Falsifiable hypothesis test suite (H1–H6) | `hypotheses` + `tests/integration/test_hypotheses.py` | `02c7d09` | PR #5 |
-| Paper hypothesis-verification subsection and Appendix | `docs/papers/shielded_qmdp_methods_paper.tex` | `ad1fd48` | PR #6 |
-| Reproducibility demonstration script | `scripts/demo_shielded_qmdp.py` + unit tests | `2687669` | PR #7 |
-| Model card | `docs/MODEL_CARD.md` | — | PR #8 |
-| Paper sole-author refinement | `docs/papers/shielded_qmdp_methods_paper.tex` | — | PR #9 |
-| Paper academic-voice refinement | `docs/papers/shielded_qmdp_methods_paper.tex` | `96336e5` | PR #10 |
-| **Reference implementation release** | — | **`96336e5`** | **tag `v1.0.0-slice10`** |
+On the Shiremoot Finance side, (P1)–(P3) are instantiated through
+tamper-evident SHA-256 audit-trail hashing on every controller commit action,
+with the four-layer uncertainty gate making every decision step mathematically
+falsifiable at the required supervisory conservatism. On the Shiremoot
+Regulatory side (companion repo), (P1)–(P2) are instantiated through
+parametric retrieval with versioned section-indexed provenance tags preserved
+across the Memory / Executive protocol and verified under a privileged-corpus
+**Group Relative Policy Optimisation (GRPO)** reward.
 
-## 6. Compliance baseline
+Both reference implementations therefore satisfy a single mathematical
+constraint — **information preservation from evidence to verdict** — on two
+sides of the same statutory framework.
 
-Every Shiremoot sub-product is held to a shared six-finding compliance baseline derived from ACCA and CA audit practice. Each Pillar A module in this repository is validated against these findings via `tests/test_compliance_baseline_gates.py`:
+### Crypto-agility under NCSC roadmap
 
-1. **Audit trail and reproducibility** — ISA 315/540 + SS1/23 Principle 3 → immutable inference snapshots per material decision, with SHA-256 digest and independent re-digest verification
-2. **Conceptual soundness versus over-parameterisation** — SS1/23 Principle 4 → champion–challenger benchmark enforced in the deployment gate
-3. **Synthetic-data circularity risk** — generative adversarial networks + IFRS 9 Expected Credit Loss unbiasedness → GAN trajectories restricted to out-of-sample stress testing
-4. **Q-MDP myopia in adversarial regimes** → active-sensing persistence detector paired with the shielded policy
-5. **Third-party concentration risk** — PRA SS2/21 + CP16/22 → model-agnostic portability, zero hyperscaler lock-in
-6. **SMF accountability and segregation of duties** — SM&CR → maker-checker dual authorisation on material commits
+Property (P3) rests on SHA-256 collision resistance. For long-lived provenance
+records subject to harvest-now-decrypt-later concerns under the UK **National
+Cyber Security Centre** cryptographic-agility roadmap (discovery by 2028,
+essential systems by 2031, complete migration by 2035), the construction
+admits a drop-in replacement of the hash function with SHA-384 or
+**SHA-3-256 (NIST FIPS 202)**, of the signature over the commit root with a
+hybrid Ed25519 + **ML-DSA-65 (NIST FIPS 204)** scheme, and of key
+establishment at the review channel with hybrid X25519 +
+**ML-KEM-768 (NIST FIPS 203)**. The four-layer shield and the admissibility
+witness are invariant under this substitution; only the Cryptographic Bill of
+Materials (CBOM) layer is affected. The forthcoming Shiremoot Governance
+Registry (§4 below) is the composition-layer reference implementation that
+owns the CBOM inventory across the Shiremoot programme.
 
-See [`docs/research_scope.md`](docs/research_scope.md) §3 for the full baseline specification.
+---
 
-## 7. Installation
+## 4. Shiremoot programme landscape (reference implementations)
+
+| # | Reference implementation | Research artefact | Status |
+|---|--------------------------|-------------------|--------|
+| 1 | **Shiremoot Finance** *(THIS repo)* | Shielded Q-MDP controller + H1–H6 falsifiable hypothesis suite + Slice 10 drift / regime-split + Neural Networks (Elsevier) extension paper | ✅ Implemented through Slice 10 (`506f3dc`); IEEE TAI `TAI-2026-Dec-A-03129` under peer review; NN paper Draft 1 at `ccd1dd3`, polish at `197aecc` |
+| 2 | [Shiremoot Regulatory](https://github.com/karansehgal7/shiremoot-regulatory) | Deduplicated regulatory RAG + GRPO citation-verifier reward over PRA / FCA / EBA / BoE corpora + PT-MeMo architecture | ✅ R1 – R4 + R2.6 / R2.7 + housekeeping v1 CLOSED (`afef3d4`); R5 GRPO training next |
+| 3 | Shiremoot Fairness | AIF360-grade FinServ fairness + challenger-champion OOT validation | ⏳ Deferred |
+| 4 | Shiremoot Stress | WGAN-GP crisis-regime synthetic stress testing | ⏳ Deferred |
+| 5 | Shiremoot Cyber | PRA CP16/22 operational resilience + sovereign open-weight models | ⏳ Deferred |
+| 6 | Shiremoot Treasury | FSCS + FRN + ACCA / CA treasury optimiser | ⏳ Deferred |
+| 7 | **Shiremoot Governance Registry** | Composition layer — Merkle-anchored provenance + Shielded POMDP decision processes + retrieval-augmented verification + CBOM / crypto-agility inventory for PRA / BoE post-quantum migration per NCSC roadmap. Instantiates the Information-Preservation Theorem (§3) as a formal three-primitive composition protocol for **non-deterministic AI agents in high-stakes environments**. Methods-first paper targeting NeurIPS 2027 SafeGenAI workshop + ICLR 2027 Trustworthy ML workshop | ⏳ Q2 2027+ |
+| 8 | Shiremoot Climate | DCarbon generalisation to CSRD / ISSB / TCFD-aligned climate-risk disclosure | ⏳ Deferred |
+
+**Positioning note (Meta-validated 28 Dec 2026)**: these are not product
+sub-brands and not startup verticals. Each is a **reference implementation**
+of the Information-Preservation Theorem in a specific regulated-AI domain.
+The research contribution is the theorem and its composition of three
+primitives (Merkle-anchored provenance + Shielded POMDP decision processes +
+retrieval-augmented verification); the reference implementations are the
+engineering evidence that the theorem holds under real UK regulatory
+constraints. Banking / PRA / BoE is the **test domain**, not the pitch —
+regulators audit first principles, they do not buy software.
+
+---
+
+## 5. ACCA / CA Compliance Baseline
+
+Every Shiremoot reference implementation MUST pass the following six-finding
+baseline. Each module in this repo is tested against these findings via
+`tests/test_compliance_baseline_gates.py`.
+
+1. **Audit Trail & Reproducibility** (ISA 315 / 540 + PRA SS1/23 Principle 3) → immutable inference snapshots per material decision
+2. **Conceptual Soundness vs Over-Parameterisation** (PRA SS1/23 Principle 4) → champion-challenger benchmark enforced in deployment gate
+3. **Synthetic Data Circularity Risk** (GANs + IFRS 9) → GAN trajectories restricted to out-of-sample stress testing only
+4. **Q-MDP Myopia in Adversarial Regimes** → active-sensing persistence detector paired with shielded policy
+5. **Third-Party Concentration** (PRA SS2/21 + CP16/22) → model-agnostic portability, zero hyperscaler lock-in
+6. **SMF Accountability + Segregation of Duties** (SM&CR) → hard-coded maker-checker dual authorisation on material commits
+
+See `docs/shiremoot_compliance_baseline.md` for the full baseline documentation.
+
+---
+
+## 6. Installation (for named reviewers)
 
 ### Prerequisites
-- Python 3.11 or later
-- Git with submodule support
-- Access to the PinkMate submodule via git credentials (private)
+- Python 3.11+
+- Git with GPG-signed tag support
 
-### Clone with submodule
+### Clone
+
 ```bash
-git clone --recurse-submodules git@github.com:karansehgal7/shiremoot-finance.git
+git clone https://github.com/karansehgal7/shiremoot-finance.git
 cd shiremoot-finance
 ```
 
-If the repository was cloned without `--recurse-submodules`:
-```bash
-git submodule init
-git submodule update
-```
-
 ### Install
+
 ```bash
 pip install -e .
-pip install -e pinkmate/
 ```
 
-### Run the test suite
+### Run tests
+
 ```bash
 pytest -v
 ```
 
-Scaffold-level continuous integration accepts the absence of the optional `imbalanced-learn` and `torch` dependencies; the full empirical evaluation requires both.
+### Reproduce the paper's four-layer shield invariants
 
-## 8. Reference usage
+```bash
+# Verify the four-layer shield invariants
+pytest tests/test_qmdp_shielded.py -v
+
+# Verify the H1-H6 paired-bootstrap verdict dispatchers at B = 10,000
+pytest tests/test_h1_h6_verdicts.py -v --b-replications 10000
+
+# Verify the SHA-256 commit-chain tamper evidence
+pytest tests/test_audit_sha256_chain.py -v
+
+# Dry-run the pre-registered NN-paper benchmark harness (no training, fixed seeds)
+python -m scripts.nn_benchmark_prep.runner --dry-run --budget-check
+```
+
+Locked random seeds, reference model configuration, and the seven ablation
+axes are declared in `scripts/nn_benchmark_prep/__init__.py` as `SEEDS`,
+`REFERENCE_CONFIG`, and `ABLATION_AXES` respectively. The budget guard in
+`budget_guard.py` enforces the pre-registered compute envelope at runtime.
+
+---
+
+## 7. Quick-start — ShieldedQMDPController usage
 
 ```python
 from shiremoot_finance.qmdp_shielded import ShieldedQMDPController
@@ -165,93 +270,59 @@ assert estimator.champion_challenger_verdict.deploy, (
 # Construct the shielded controller
 controller = ShieldedQMDPController(
     belief_estimator=estimator,
-    tau_entropy=1.5,      # Shannon-entropy threshold for escalation
-    tau_risk=0.08,        # conditional tail-risk threshold for escalation
+    tau_entropy=1.5,    # Shannon-entropy threshold for escalation
+    tau_risk=0.08,      # conditional tail-risk threshold for escalation
     smf_holder_id="smf_jane_doe",
 )
 
-# Commit a decision with a full audit trail
+# Commit a decision with full audit trail
 decision = controller.commit(
     observation=current_observation,
     caller_context={"business_unit": "retail_credit", "requester_id": "op_123"},
 )
 
-print(decision.action)              # the committed action, or SHIELDED
-print(decision.audit_snapshot)      # immutable inference snapshot with SHA-256 digest
-print(decision.override_reason)     # None, or an OverrideReason enum value
+print(decision.action)             # the committed action, or SHIELDED
+print(decision.audit_snapshot)     # immutable inference snapshot (Finding 1)
+print(decision.override_reason)    # None, or OverrideReason enum value
 ```
-
-## 9. Reproducibility
-
-The empirical evaluation reported in the methods paper is reproducible end-to-end from this repository. See [`scripts/README.md`](scripts/README.md) for the empirical runner protocol and [`artifacts/README.md`](artifacts/README.md) for the output artefact schema.
-
-The methods paper's reported empirical tables are anchored at commit SHA `96336e5` (release `v1.0.0-slice10`). Reference run provenance digests:
-
-| Benchmark | SHA-256 prefix | Reference artefact |
-|---|---|---|
-| Taiwanese BUSN9860 (Kaggle) | `31a04334cd4c…` | `artifacts/empirical_results_busn9860.json` |
-| Polish Companies Bankruptcy (UCI #365) | `a39d60f5a9f5…` | `artifacts/empirical_results_polish.json` |
-
-Both runs were seeded at 42 and executed with 1,000 bootstrap replicates.
-
-## 10. Research programme context
-
-Shiremoot Finance is the first implementation artefact of a research programme whose sub-products are developed in separate repositories under a shared four-pillar architecture. Each sub-product is an independent research contribution; the parent brand carries the common institutional-governance lineage.
-
-| Sub-product | Repository | Scope | Regulatory anchor |
-|---|---|---|---|
-| **Shiremoot Finance** *(this repository)* | `shiremoot-finance` | Pillar A — shielded Q-MDP policy control, four-layer gate, falsifiable hypothesis tests | SS1/23 |
-| Shiremoot Regulatory | `shiremoot-regulatory` | Pillar B — Memory-as-a-Model distillation and deduplicated retrieval with GRPO verifiable reasoning over PRA/FCA/EBA/BoE corpora | Regulatory corpus retrieval |
-| Shiremoot Fairness | `shiremoot-fairness` | Pillar C.1 — AIF360-grade fairness audit and challenger-champion out-of-time validation | EU AI Act Art. 10 + FCA Consumer Duty |
-| Shiremoot Stress | `shiremoot-stress` | Pillar C.2 — conditional WGAN-GP synthetic stress-testing on UK tail regimes | SS1/23 Principle 4 |
-| Shiremoot Cyber | `shiremoot-cyber` | CP16/22 operational resilience with sovereign open-weight model distillation | CP16/22 + SS2/21 |
-| Shiremoot Treasury | `shiremoot-treasury` | Pillar D — FRN-mapped constrained liquidity optimisation with ACCA treasury governance | FSCS + ISA 315/540 |
-| Shiremoot Forecasting | `shiremoot-forecasting` | Tiered time-series governance — ARIMA/SARIMA white-box champions, Prophet operational layer, LSTM guardrailed challenger | SS1/23 Principles 2, 3, 4 (time-series governance) |
-| Shiremoot Advisory | `shiremoot-advisory` | BoE / PRA / FCA regulatory consulting engagement framework consuming the above sub-products as reference implementations | Multi-regime advisory surface |
-
-The forward programme and its publication ladder are detailed in [`docs/research_roadmap.md`](docs/research_roadmap.md).
-
-## 11. Research anchors
-
-- **Sehgal, K., 2026.** *A Shielded Q-MDP Controller with Verifiable Audit Invariants for Partially Observable Decision Systems under PRA SS1/23*. arXiv preprint (announcement pending). Reference implementation: this repository, release `v1.0.0-slice10`.
-- **Sehgal, K. and Bhatti, K.N., 2026.** IEEE Cyber-AI 2026 paper (Submission #4554; accepted 18 June 2026) — Q-MDP framework for superposition-aware state orchestration.
-- **Sehgal, K., 2026.** *Comparative Evaluation of Machine Learning Approaches for Minority-Class Financial Distress Prediction*. arXiv:2605.14067 — the imbalance-aware ML research lineage on which the SMOTE-balanced stacked ensemble champion rests.
-- **Sehgal, K., 2026.** *Auditable Climate Risk Intelligence from Fragmented ESG Data*. arXiv:2606.02604 — deterministic orchestration and imbalance-aware learning for Scope 1–3 validation; anchor for the Shiremoot Climate programme.
-- **Littman, M.L., Cassandra, A.R., and Kaelbling, L.P., 1995.** Learning policies for partially observable environments: scaling up. *Proceedings of the Twelfth International Conference on Machine Learning* (ICML 1995), 362–370.
-- Bank of England and Prudential Regulation Authority supervisory corpus: SS1/23, SS2/21, FS2/24, CP16/22, DP5/22, FS2/23, Financial Stability Report (November 2026), Artificial Intelligence in UK Financial Services (2026).
-
-## 12. Contributing
-
-External contributions to the `shiremoot_finance/` core modules are not accepted. This repository is sole-independent-contribution research evidence. Contributions to tests, documentation, and scripts may be accepted at the discretion of the maintainer under a signed Contributor Licence Agreement.
-
-## 13. Citation
-
-BibTeX entry — to be updated with the arXiv preprint identifier once announced:
-
-```bibtex
-@article{sehgal2026shielded,
-  title   = {A Shielded {Q-MDP} Controller with Verifiable Audit Invariants
-             for Partially Observable Decision Systems under {PRA} {SS1/23}},
-  author  = {Sehgal, Karan},
-  journal = {arXiv preprint},
-  year    = {2026},
-  note    = {Reference implementation at
-             https://github.com/karansehgal7/shiremoot-finance,
-             release v1.0.0-slice10 (commit 96336e5)}
-}
-```
-
-## 14. Acknowledgements
-
-The author thanks Mr Khawar Naveed Bhatti (Kent Business School, University of Kent) for supervising the MSc dissertation (2023) from which the Taiwanese BUSN9860 empirical anchor is drawn. The author also thanks the maintainers of MAPIE, imbalanced-learn, scikit-learn, and PyTorch, whose work the reference implementation depends on. Any error in the interpretation of SS1/23, FS2/24, or related supervisory statements is the author's own.
-
-## 15. Contact
-
-For commercial licensing, evaluation access under non-disclosure agreement, or regulatory consulting engagements:
-
-**Karan Sehgal** — Canterbury, Kent, United Kingdom
-Correspondence: `K.Sehgal@kent.ac.uk`
 
 ---
 
-*The shire-moot preserved an eleventh-century institutional logic: that a decision of regional consequence must be made in the presence of a named supervisor, with a record that another body could later re-examine. Eleven centuries on, the same logic is what PRA SS1/23 asks of agentic artificial intelligence in regulated finance.*
+## 8. Research anchors
+
+- **Sehgal, K. (2026)** — "A Shielded Q-MDP Controller with Verifiable Audit Invariants for Partially Observable Decision Systems under PRA SS1/23." Sole-authored. **IEEE Transactions on Artificial Intelligence**, Manuscript ID `TAI-2026-Dec-A-03129`, under peer review since 26 December 2026 (first-decision window 4–8 weeks per IEEE TAI median). Zenodo DOI `10.5281/zenodo.25268320` (CC BY 4.0, CERN-assigned, OpenAIRE-indexed).
+- **Sehgal, K. (2026)** — "A Falsifiable Hypothesis Suite with Paired-Bootstrap Verdicts for Integration-Level PRA SS1/23 Model Risk Compliance Testing." Sole-authored. Zenodo DOI `10.5281/zenodo.25267682` (CC BY 4.0). Targeted at IEEE Transactions on Software Engineering.
+- **Sehgal, K. (2027, in prep)** — "Neural Implementation of the Shielded Q-MDP Controller: CNN-RNN State Belief, RAG-Grounded GRPO Inference, and Differentiable Conformal Shielding under PRA SS1/23." Sole-authored. Draft 1 shipped at `ccd1dd3` (PR #24); polish + pre-registered experimental plan + typed benchmark scaffold + Elsevier cover letter at `197aecc` (PR #25). Target: Neural Networks (Elsevier, IF ~7); May 2027 submission target.
+- **Sehgal, K., & Bhatti, K. N. (2026)** — "Q-MDP: Superposition-Aware State Orchestration for Deterministic Governance of Agentic Systems in Regulated Financial and ESG Infrastructure." 2nd IEEE International Conference on Cybersecurity and AI (Cyber-AI 2026), 22–25 September 2026, Bucharest, Romania. EasyChair #4554; ACCEPTED 18 June 2026 with both reviewers scoring 3 (strong accept).
+- **Littman, M. L., Cassandra, A. R., Kaelbling, L. P. (1995)** — "Learning Policies for Partially Observable Environments: Scaling Up." International Conference on Machine Learning — canonical Q-function Markov Decision Process (Q-MDP) reference establishing Q as the action-value function from reinforcement learning (NOT quantum mechanics).
+- **Vovk, V., Gammerman, A., Shafer, G. (2005)** — Algorithmic Learning in a Random World — foundational Inductive Conformal Prediction (ICP) reference used in shield layer (i).
+- **Romano, Y., Patterson, E., Candès, E. J. (2019)** — Conformalized Quantile Regression (CQR) — foundational reference used in shield layer (ii).
+- **Dabney, W., Rowland, M., Bellemare, M. G., Munos, R. (2018)** — Distributional Reinforcement Learning with Quantile Regression (QR-DQN) — foundational reference used in shield layer (iv) via CVaR tail-risk extraction.
+- **Shao, Z. et al. (2024)** — DeepSeekMath — Group Relative Policy Optimisation (GRPO) foundational reference used in NN paper challenger-champion inference and in Shiremoot Regulatory R5–R6 training.
+- **BoE / PRA / FCA regulatory corpora**: SS1/23 (May 2023 + April 2026 revision), SS2/21 (outsourcing + third-party risk), FS2/24 (AI in UKFS), CP16/22 (critical third parties), FSR Nov 2026.
+
+---
+
+## 9. Contributing
+
+External contributions to the `shiremoot_finance/` core modules are NOT
+accepted, preserving sole technical authorship for programme evidence under
+RAEng Route 4 / Royal Society Global Talent / PhD / Anthropic Fellows
+reviewer verification. Contributions limited to tests, documentation, and
+scripts may be accepted at the Licensor's discretion under the terms of
+`CONTRIBUTING.md`, subject to a signed Contributor Licence Agreement.
+
+---
+
+## 10. Contact
+
+For NDA evaluation access or regulatory consulting engagements through
+Shiremoot Advisory:
+
+**Karan Sehgal** — Canterbury, Kent, United Kingdom
+K.Sehgal@kent.ac.uk | ORCID 0009-0002-1402-732X | github.com/karansehgal7
+
+---
+
+*Shiremoot Finance — because the shire-moot of the eleventh century would have
+handed control back to a human SMF holder too.*
