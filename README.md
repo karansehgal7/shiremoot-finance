@@ -173,15 +173,13 @@ owns the CBOM inventory across the Shiremoot programme.
 | 7 | **Shiremoot Governance Registry** | Composition layer — Merkle-anchored provenance + Shielded POMDP decision processes + retrieval-augmented verification + CBOM / crypto-agility inventory for PRA / BoE post-quantum migration per NCSC roadmap. Instantiates the Information-Preservation Theorem (§3) as a formal three-primitive composition protocol for **non-deterministic AI agents in high-stakes environments**. Methods-first paper targeting NeurIPS 2027 SafeGenAI workshop + ICLR 2027 Trustworthy ML workshop | ⏳ Q2 2027+ |
 | 8 | Shiremoot Climate | DCarbon generalisation to CSRD / ISSB / TCFD-aligned climate-risk disclosure | ⏳ Deferred |
 
-**Positioning note (Meta-validated 28 Dec 2026)**: these are not product
-sub-brands and not startup verticals. Each is a **reference implementation**
-of the Information-Preservation Theorem in a specific regulated-AI domain.
+Each is a **reference implementation** of the Information-Preservation
+Theorem in a specific regulated-AI domain.
 The research contribution is the theorem and its composition of three
 primitives (Merkle-anchored provenance + Shielded POMDP decision processes +
 retrieval-augmented verification); the reference implementations are the
 engineering evidence that the theorem holds under real UK regulatory
-constraints. Banking / PRA / BoE is the **test domain**, not the pitch —
-regulators audit first principles, they do not buy software.
+constraints.
 
 ---
 
