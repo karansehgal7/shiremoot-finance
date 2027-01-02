@@ -18,6 +18,7 @@ data/*.parquet
 
 # Slice 10 — empirical run artifacts stay local
 artifacts/*.json
+artifacts/*.md
 
 # Session scratch notes (not for public repo)
 STEPS.md
