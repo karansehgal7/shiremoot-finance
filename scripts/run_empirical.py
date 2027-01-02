@@ -35,6 +35,7 @@ Lower the bootstrap count with --n-boot for faster runs:
     --n-boot 500   (half runtime, still valid 95% CI)
     --n-boot 200   (fastest, CI widens a little)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,6 +44,7 @@ import warnings
 from pathlib import Path
 
 import numpy as np
+
 from shiremoot_finance.belief_estimator import (
     CalibratedBeliefEstimator,
     OverfittingWarning,
@@ -66,7 +68,7 @@ from shiremoot_finance.regime_splitter import RegimeSplitMode, RegimeSplitter
 class ChampionWrapper:
     """CalibratedBeliefEstimator with relaxed overfit guard for sub-regime fits."""
 
-    def __init__(self, seed: int = 42) -> None:
+    def __init__(self, seed: int = 20261228) -> None:
         self._inner = CalibratedBeliefEstimator(
             method="stacked+smote",
             smote=True,
@@ -103,7 +105,7 @@ class ChampionWrapper:
 class ChallengerWrapper:
     """PyTorchNeuralChallenger with explicit float32 coercion."""
 
-    def __init__(self, seed: int = 42) -> None:
+    def __init__(self, seed: int = 20261228) -> None:
         self._inner = PyTorchNeuralChallenger(
             hidden_sizes=(64, 32),
             dropout=0.2,
@@ -134,7 +136,11 @@ class ChallengerWrapper:
 
 
 _POLISH_HORIZON_MAP = {
-    "1year": 0, "2year": 1, "3year": 2, "4year": 3, "5year": 4,
+    "1year": 0,
+    "2year": 1,
+    "3year": 2,
+    "4year": 3,
+    "5year": 4,
 }
 
 
@@ -179,17 +185,14 @@ def load_polish_with_horizons(
         X[i] = [float(cell) for cell in row[:horizon_idx]]
         horizon_token = row[horizon_idx].strip()
         if horizon_token not in _POLISH_HORIZON_MAP:
-            raise ValueError(
-                f"Row {i + 2}: unknown horizon value {horizon_token!r}"
-            )
+            raise ValueError(f"Row {i + 2}: unknown horizon value {horizon_token!r}")
         horizon_lbls[i] = _POLISH_HORIZON_MAP[horizon_token]
         y[i] = int(float(row[class_idx]))
 
     meta = DatasetMeta(
         source=DataSource.REAL,
         provenance=(
-            f"Polish Companies Bankruptcy (UCI #365) — 5-horizon consolidated "
-            f"(local file: {path})"
+            f"Polish Companies Bankruptcy (UCI #365) — 5-horizon consolidated (local file: {path})"
         ),
         n_samples=n,
         n_features=n_features,
@@ -213,19 +216,27 @@ def main() -> None:
         help="Which dataset to run",
     )
     parser.add_argument(
-        "--output", required=True, type=Path,
+        "--output",
+        required=True,
+        type=Path,
         help="Output JSON path (artifacts/empirical_results_<name>.json)",
     )
     parser.add_argument(
-        "--seed", type=int, default=42,
-        help="RNG seed (default 42)",
+        "--seed",
+        type=int,
+        default=20261228,
+        help="RNG seed (default: deterministic date-stamp 20261228)",
     )
     parser.add_argument(
-        "--n-boot", type=int, default=1000,
+        "--n-boot",
+        type=int,
+        default=1000,
         help="Bootstrap replicates for CI (default 1000; lower for speed)",
     )
     parser.add_argument(
-        "--train-fraction", type=float, default=0.6,
+        "--train-fraction",
+        type=float,
+        default=0.6,
         help="Within-regime train/holdout split (default 0.6)",
     )
     args = parser.parse_args()
@@ -237,9 +248,7 @@ def main() -> None:
         time_index: np.ndarray | None = np.arange(len(y))
         regime_labels: np.ndarray | None = None
     else:
-        X, y, horizon_lbls, meta = load_polish_with_horizons(
-            Path("data/polish_bankruptcy.csv")
-        )
+        X, y, horizon_lbls, meta = load_polish_with_horizons(Path("data/polish_bankruptcy.csv"))
         splitter = RegimeSplitter(
             RegimeSplitMode.BY_SYNTHETIC_REGIME_LABELS,
             regime_names=("year_1", "year_2", "year_3", "year_4", "year_5"),
