@@ -28,8 +28,9 @@ Supported methods (per roadmap v2.2 Commit 3 spec):
 References:
     - arXiv 2605.14067 (Sehgal, 2026) — Minority-class financial distress
     - MSc dissertation BUSN9860 (Sehgal, Kent Business School, 2022/2023)
-    - PinkMate submodule @ SHA 91b1da1 (CalibratedGBDT base)
+    - PinkMate submodule @ SHA 9b30816 (CalibratedGBDT base)
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -60,6 +61,7 @@ from sklearn.model_selection import train_test_split
 # favour of wrapping the fitted estimator in FrozenEstimator.
 try:
     from sklearn.frozen import FrozenEstimator
+
     _HAS_FROZEN_ESTIMATOR = True
 except ImportError:
     _HAS_FROZEN_ESTIMATOR = False
@@ -68,6 +70,7 @@ except ImportError:
 
 try:
     from pinkmate.qmdp_formal import SuperposedBelief
+
     _HAS_PINKMATE = True
 except ImportError:
     _HAS_PINKMATE = False
@@ -79,8 +82,10 @@ except ImportError:
         distribution: np.ndarray
         state_labels: Tuple[str, ...]
 
+
 try:
     from imblearn.over_sampling import SMOTE  # type: ignore[import-not-found]
+
     _HAS_IMBLEARN = True
 except ImportError:
     _HAS_IMBLEARN = False
@@ -89,6 +94,7 @@ except ImportError:
 try:
     import torch  # noqa: F401  (used indirectly when method includes 'nn')
     from torch import nn, optim
+
     _HAS_TORCH = True
 except ImportError:
     _HAS_TORCH = False
@@ -144,10 +150,7 @@ class ChampionChallengerVerdict:
     deploy: bool
 
     def __post_init__(self) -> None:
-        expected = (
-            self.delta_observed >= self.delta_min
-            and self.bootstrap_ci_lower > 0.0
-        )
+        expected = self.delta_observed >= self.delta_min and self.bootstrap_ci_lower > 0.0
         if expected != self.deploy:
             raise ValueError(
                 f"Verdict inconsistency: deploy={self.deploy} contradicts "
@@ -203,9 +206,7 @@ class LogisticBeliefChallenger:
         )
         self._trained = False
 
-    def fit(
-        self, X: np.ndarray, y: np.ndarray
-    ) -> "LogisticBeliefChallenger":
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "LogisticBeliefChallenger":
         self._model.fit(X, y)
         self._trained = True
         return self
@@ -242,8 +243,7 @@ class PyTorchNeuralChallenger:
     ) -> None:
         if not _HAS_TORCH:
             raise ImportError(
-                "PyTorchNeuralChallenger requires torch. Install with: "
-                "pip install torch"
+                "PyTorchNeuralChallenger requires torch. Install with: pip install torch"
             )
         import torch as _t
 
@@ -278,9 +278,7 @@ class PyTorchNeuralChallenger:
             _nn.Sigmoid(),
         )
 
-    def fit(
-        self, X: np.ndarray, y: np.ndarray
-    ) -> "PyTorchNeuralChallenger":
+    def fit(self, X: np.ndarray, y: np.ndarray) -> "PyTorchNeuralChallenger":
         import torch as _t
 
         self._net = self._build_network(X.shape[1])
@@ -368,9 +366,7 @@ class CalibratedBeliefEstimator:
     ) -> None:
         # --- Validation ---
         if method not in SUPPORTED_METHODS:
-            raise ValueError(
-                f"method must be one of {sorted(SUPPORTED_METHODS)}, got {method!r}"
-            )
+            raise ValueError(f"method must be one of {sorted(SUPPORTED_METHODS)}, got {method!r}")
         if calibration_method not in SUPPORTED_CALIBRATION:
             raise ValueError(
                 f"calibration_method must be one of {sorted(SUPPORTED_CALIBRATION)}, "
@@ -378,21 +374,16 @@ class CalibratedBeliefEstimator:
             )
         if smote and not _HAS_IMBLEARN:
             raise ImportError(
-                "smote=True requires imbalanced-learn. Install with: "
-                "pip install imbalanced-learn"
+                "smote=True requires imbalanced-learn. Install with: pip install imbalanced-learn"
             )
         if "nn" in method and not _HAS_TORCH:
-            raise ImportError(
-                f"method={method!r} requires torch. Install with: pip install torch"
-            )
+            raise ImportError(f"method={method!r} requires torch. Install with: pip install torch")
         if smote_k_neighbors < 1:
             raise ValueError("smote_k_neighbors must be >= 1")
         if abs(sum(split_ratios) - 1.0) > 1e-6:
             raise ValueError(f"split_ratios must sum to 1.0, got {split_ratios!r}")
         if len(split_ratios) != 3:
-            raise ValueError(
-                "split_ratios must have exactly 3 entries (train, calib, holdout)"
-            )
+            raise ValueError("split_ratios must have exactly 3 entries (train, calib, holdout)")
         if any(r <= 0 for r in split_ratios):
             raise ValueError("every split ratio must be > 0")
         if not 0 < overfit_threshold <= 1:
@@ -465,9 +456,7 @@ class CalibratedBeliefEstimator:
         if self._smote:
             k_neighbors = min(self._smote_k_neighbors, int(y_train.sum()) - 1)
             if k_neighbors >= 1:
-                smote_obj = SMOTE(
-                    random_state=self._seed, k_neighbors=k_neighbors
-                )
+                smote_obj = SMOTE(random_state=self._seed, k_neighbors=k_neighbors)
                 X_train, y_train = smote_obj.fit_resample(X_train, y_train)
             else:
                 warnings.warn(
@@ -503,9 +492,7 @@ class CalibratedBeliefEstimator:
             recall_score(y_holdout, preds_holdout, pos_label=1, zero_division=0)
         )
         macro_f1_train = float(f1_score(y_train, preds_train, average="macro"))
-        macro_f1_holdout = float(
-            f1_score(y_holdout, preds_holdout, average="macro")
-        )
+        macro_f1_holdout = float(f1_score(y_holdout, preds_holdout, average="macro"))
         overfit_delta = macro_f1_train - macro_f1_holdout
 
         self._calibration_metrics = CalibrationMetrics(
@@ -528,18 +515,14 @@ class CalibratedBeliefEstimator:
             )
 
         # Champion-challenger verdict (Finding 2)
-        self._challenger = LogisticBeliefChallenger(seed=self._seed).fit(
-            X_train, y_train
-        )
+        self._challenger = LogisticBeliefChallenger(seed=self._seed).fit(X_train, y_train)
         self._verdict = self._compute_verdict(X_holdout, y_holdout)
 
         # Persist for feature_importance + weights_sha
         self._X_train = X_train
         self._y_train = y_train
         self._feature_names = tuple(
-            feature_names
-            if feature_names is not None
-            else [f"feat_{i}" for i in range(X.shape[1])]
+            feature_names if feature_names is not None else [f"feat_{i}" for i in range(X.shape[1])]
         )
         self._trained = True
         return self
@@ -563,9 +546,7 @@ class CalibratedBeliefEstimator:
         p_breach = float(probs[1])
 
         n_breach = len(self._state_labels) - 1
-        distribution = np.array(
-            [p_safe] + [p_breach / n_breach] * n_breach, dtype=np.float64
-        )
+        distribution = np.array([p_safe] + [p_breach / n_breach] * n_breach, dtype=np.float64)
         distribution = distribution / distribution.sum()  # safety-normalise
 
         return SuperposedBelief(
@@ -591,9 +572,7 @@ class CalibratedBeliefEstimator:
         if not self._trained or self._X_train is None or self._y_train is None:
             raise RuntimeError("Call .fit() first.")
 
-        rf = RandomForestClassifier(
-            n_estimators=100, random_state=self._seed, n_jobs=1
-        )
+        rf = RandomForestClassifier(n_estimators=100, random_state=self._seed, n_jobs=1)
         rf.fit(self._X_train, self._y_train)
         importances = rf.feature_importances_
         assert self._feature_names is not None
@@ -618,16 +597,12 @@ class CalibratedBeliefEstimator:
     def _build_base_model(self) -> Any:
         """Build the base model based on self._method."""
         if self._method == "gbdt":
-            return GradientBoostingClassifier(
-                random_state=self._seed, n_estimators=100
-            )
+            return GradientBoostingClassifier(random_state=self._seed, n_estimators=100)
 
         estimators: list[tuple[str, Any]] = [
             (
                 "bagging",
-                BaggingClassifier(
-                    random_state=self._seed, n_estimators=50, n_jobs=1
-                ),
+                BaggingClassifier(random_state=self._seed, n_estimators=50, n_jobs=1),
             ),
             (
                 "adaboost",
@@ -635,9 +610,7 @@ class CalibratedBeliefEstimator:
             ),
             (
                 "gboost",
-                GradientBoostingClassifier(
-                    random_state=self._seed, n_estimators=50
-                ),
+                GradientBoostingClassifier(random_state=self._seed, n_estimators=50),
             ),
         ]
 
@@ -655,15 +628,11 @@ class CalibratedBeliefEstimator:
 
         return StackingClassifier(
             estimators=estimators,
-            final_estimator=LogisticRegression(
-                random_state=self._seed, max_iter=1000
-            ),
+            final_estimator=LogisticRegression(random_state=self._seed, max_iter=1000),
             n_jobs=1,
         )
 
-    def _split(
-        self, X: np.ndarray, y: np.ndarray
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def _split(self, X: np.ndarray, y: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Stratified 3-way split (train / calib / holdout) on binary outcome y.
 
@@ -693,9 +662,7 @@ class CalibratedBeliefEstimator:
         return idx_train, idx_calib, idx_holdout
 
     @staticmethod
-    def _compute_ece(
-        y_true: np.ndarray, probs: np.ndarray, n_bins: int = 20
-    ) -> float:
+    def _compute_ece(y_true: np.ndarray, probs: np.ndarray, n_bins: int = 20) -> float:
         """
         Expected Calibration Error (equal-width binning).
 
@@ -745,12 +712,8 @@ class CalibratedBeliefEstimator:
             # Guard against bootstrap sample lacking both classes
             if len(np.unique(y_holdout[idx])) < 2:
                 continue
-            champion_auc = float(
-                roc_auc_score(y_holdout[idx], champ_probs[idx])
-            )
-            challenger_auc = float(
-                roc_auc_score(y_holdout[idx], chall_probs[idx])
-            )
+            champion_auc = float(roc_auc_score(y_holdout[idx], champ_probs[idx]))
+            challenger_auc = float(roc_auc_score(y_holdout[idx], chall_probs[idx]))
             boot_deltas.append(champion_auc - challenger_auc)
 
         if len(boot_deltas) == 0:
