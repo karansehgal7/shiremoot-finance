@@ -7,5 +7,5 @@
 - Pillar A module skeletons (6 modules, ~1,244 LoC at ~85% completion)
 - ACCA/CA Compliance Baseline with 6 findings
 - 10-section scope doc (v2 — Lane 3 Shiremoot Climate under shared parent brand)
-- PinkMate submodule pinned to SHA 91b1da1
+- PinkMate submodule pinned to SHA 9b30816
 - PATENTS.md + NOTICE.md asserting proprietary, patent-pending status

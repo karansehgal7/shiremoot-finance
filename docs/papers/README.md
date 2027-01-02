@@ -46,4 +46,4 @@ TikZ sources for all three will be added in the next pass.
   specific arXiv reference at camera-ready.
 - Reproducibility: Shiremoot Finance Commits 1–4 on GitHub
   (https://github.com/karansehgal7/shiremoot-finance), PinkMate
-  submodule pinned at `91b1da1`.
+  submodule pinned at `9b30816`.
