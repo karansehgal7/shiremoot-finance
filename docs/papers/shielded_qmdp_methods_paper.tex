@@ -395,13 +395,17 @@ compliance --- inherits the audit and gate primitives.}
 $k$-neighbours parameter, the stacked-ensemble meta-learner family,
 and the conformal significance level $\alpha$ --- are exposed as
 constructor arguments and documented against the defaults used in
-Table~\ref{tab:thetas}. Random seeds are fixed at module scope. The
-empirical runs reported in Section~\ref{sec:results} were seeded at
-$42$ and executed with $1{,}000$ bootstrap replicates; two
-provenance digests, \texttt{31a04334...} for the Taiwanese
-benchmark and \texttt{a39d60f5...} for the Polish benchmark, are
-persisted in full in the public reproducibility artifacts
-accompanying the implementation.
+Table~\ref{tab:thetas}. Random seeds are fixed at module scope for
+reproducibility. The empirical runs reported in
+Section~\ref{sec:results} use a deterministic date-stamped
+reproducibility seed and are executed with $1{,}000$ bootstrap
+replicates per paired comparison; two provenance digests,
+\texttt{31a04334...} for the Taiwanese benchmark and
+\texttt{a39d60f5...} for the Polish benchmark, are persisted in
+full in the public reproducibility artifacts accompanying the
+implementation. Verdict stability across independent seeds is
+addressed by the companion falsifiable-hypothesis-suite paper,
+which reports a sensitivity analysis in its Appendix~B.
 
 % ===================================================================
 \section{Empirical Evaluation}
@@ -574,9 +578,11 @@ work will dissect the two independently.
 The complete per-regime verdict records are persisted in the public
 reproducibility artifacts accompanying the implementation, with
 SHA-256 digest prefixes \texttt{31a04334cd4c} (Taiwanese) and
-\texttt{a39d60f5a9f5} (Polish). Both runs were seeded at $42$ with
-$1{,}000$ bootstrap replicates. The tables above are reproducible
-end-to-end from the repository's public reproducibility script,
+\texttt{a39d60f5a9f5} (Polish). Both runs use the deterministic
+reproducibility seed documented in \S\ref{sec:impl} with
+$1{,}000$ bootstrap replicates per paired comparison. The tables
+above are reproducible end-to-end from the repository's public
+reproducibility script,
 and the per-regime verdicts are independently validated by the
 integration test suite described in
 Section~\ref{sec:hypothesis-verification}.
